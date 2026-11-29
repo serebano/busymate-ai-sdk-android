@@ -2,6 +2,32 @@
 
 When the mate writes while the chat is closed (a follow-up, a late answer), your customer should see it on your app's own screens, not only inside the chat WebView. From SDK 1.1.0 the chat and your app talk over a small message channel: the chat tells the app what is unread, and the app shows a count badge on its chat button and a message bubble next to it. It also works with the WebView closed: the SDK asks the server what is unread when it starts and every time your app comes to the foreground.
 
+## At a glance
+
+- **You get:** a count badge on your chat button and a bubble with the message, when the mate writes while the chat is closed.
+- **You do:** paste the numbered lines below. The numbers match the picture.
+- **Taps:** the bubble opens the chat at that message; ✕ closes the bubble and keeps the badge.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/follow-ups-dark.svg">
+  <img src="img/follow-ups-light.svg" width="660" height="290" alt="Three steps. 1: attach(webView), the chat button shows a count badge from unread. 2: BusymateTeaserBubble shows the message while the chat is closed. 3: a tap calls openChat() and the chat opens at the message. The ✕ calls dismissTeaser(): the bubble closes, the badge stays.">
+</picture>
+
+```kotlin
+Busymate.init(this, BusymateConfig(assistant = "acme"))   // once, in Application.onCreate
+Busymate.attach(webView)                                  // (1) before loadUrl, after BusymateBridge.install
+
+// Compose (module sdk-compose): (2) bubble above the (1) button with badge
+BusymateTeaserBubble(onClick = { openChatScreen() })      // (3) a tap shows your chat screen
+BusymateLauncherButton(onClick = { openChatScreen() })
+
+// Views (module sdk): put ai.busymate.view.BusymateTeaserBubble and BusymateLauncherButton in your layout
+bubble.setOnClickListener { openChatScreen() }            // (3)
+chat.setOnClickListener { openChatScreen() }
+
+// Your own UI: Busymate.unread (1), Busymate.teaser (2), openChat() (3), dismissTeaser() (✕)
+```
+
 ## Set up (three steps)
 
 ```kotlin
