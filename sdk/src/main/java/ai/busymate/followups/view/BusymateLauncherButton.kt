@@ -27,7 +27,7 @@ import androidx.core.content.ContextCompat
 
 /**
  * The chat button for your main screen: a Material 3 floating action button with a count badge that
- * follows [Busymate.unread] by itself.
+ * follows [Busymate.badge] (the unread count, or an opener's messages) by itself.
  *
  *     <ai.busymate.view.BusymateLauncherButton
  *         android:id="@+id/chat" android:layout_width="wrap_content" android:layout_height="wrap_content" />
@@ -95,7 +95,7 @@ class BusymateLauncherButton @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             field = value
-            show(value ?: Busymate.unread.value)
+            show(value ?: Busymate.badge.value)
         }
 
     /** Your own icon (24dp); it is tinted with the container's content colour. */
@@ -114,11 +114,11 @@ class BusymateLauncherButton @JvmOverloads constructor(
         super.onAttachedToWindow()
         // The badge overhangs the corner, so the parent must not clip it (what Material's BadgeUtils does too).
         (parent as? ViewGroup)?.let { it.clipChildren = false; it.clipToPadding = false }
-        if (!isInEditMode) Busymate.addOnUnreadListener(listener)
+        if (!isInEditMode) Busymate.addOnBadgeListener(listener)
     }
 
     override fun onDetachedFromWindow() {
-        Busymate.removeOnUnreadListener(listener)
+        Busymate.removeOnBadgeListener(listener)
         super.onDetachedFromWindow()
     }
 

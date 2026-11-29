@@ -39,9 +39,14 @@ fun interface OnTeaserListener {
  * @property assistant your assistant's slug on busymate.ai.
  * @property chatUrl the chat address your WebView loads. Its origin answers the unread question.
  * @property origins extra EXACT https origins that serve your chat (a mapped chat host). No wildcards.
+ * @property openers turn on proactive openers (default false: no request, no timer, no state, no UI work).
+ *   Native apps have no widget look to read, so switch it on once Openers is on in the Console.
+ * @property openerCaps how often an opener may show; see [BusymateOpenerCaps].
  */
 class BusymateConfig @JvmOverloads constructor(
     val assistant: String,
     val chatUrl: String = "https://busymate.ai/chat/w/$assistant",
     val origins: List<String> = emptyList(),
+    val openers: Boolean = false,
+    val openerCaps: BusymateOpenerCaps = BusymateOpenerCaps(),
 )

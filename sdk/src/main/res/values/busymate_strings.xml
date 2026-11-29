@@ -9,4 +9,7 @@
     <string name="busymate_teaser_title">New message</string>
     <string name="busymate_teaser_open">Open chat</string>
     <string name="busymate_teaser_dismiss">Dismiss</string>
+    <string name="busymate_opener_message">Message from the assistant: %s</string>
+    <string name="busymate_opener_reply">Reply: %s</string>
+    <string name="busymate_opener_dismiss">Dismiss messages</string>
 </resources>

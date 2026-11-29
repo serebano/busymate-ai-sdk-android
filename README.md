@@ -1,13 +1,13 @@
-# Busymate AI SDK for Android — 1.1.0
+# Busymate AI SDK for Android — 1.2.0
 
-Official independent Android library source distribution for Busymate AI hosted chat. Use `BusymateBridge` (identity wire v2, immutable build 2.0.0) plus `BusymateMicrophone` (adapter 1.0.2), and `Busymate` for follow-ups: the unread badge and message bubble on your app's own screens. Existing v1 applications may retain `BusymateAIWebViewBridge`; install exactly one identity bridge per chat.
+Official independent Android library source distribution for Busymate AI hosted chat. Use `BusymateBridge` (identity wire v2, immutable build 2.0.0) plus `BusymateMicrophone` (adapter 1.0.2), and `Busymate` for follow-ups (the unread badge and message bubble on your app's own screens) and optional openers (`Busymate.setScreen`). Existing v1 applications may retain `BusymateAIWebViewBridge`; install exactly one identity bridge per chat.
 
 ## Install a pinned source module
 
-Clone this official repository at the **1.1.0** release tag into your application's vendor directory:
+Clone this official repository at the **1.2.0** release tag into your application's vendor directory:
 
 ```sh
-git clone --branch 1.1.0 --depth 1 https://github.com/serebano/busymate-ai-sdk-android.git vendor/busymate-ai-sdk-android
+git clone --branch 1.2.0 --depth 1 https://github.com/serebano/busymate-ai-sdk-android.git vendor/busymate-ai-sdk-android
 ```
 
 Add `include(":busymate-sdk")` and `project(":busymate-sdk").projectDir = file("vendor/busymate-ai-sdk-android/sdk")` to your app's `settings.gradle.kts`; add `implementation(project(":busymate-sdk"))` to the app dependencies. For the Jetpack Compose follow-up components also add `include(":busymate-sdk-compose")` with `project(":busymate-sdk-compose").projectDir = file("vendor/busymate-ai-sdk-android/sdk-compose")` and `implementation(project(":busymate-sdk-compose"))` (your root build then also resolves the Kotlin Compose compiler plugin). Apps without Compose skip it and take on no Compose dependency. Your root pluginManagement must resolve the Android library and Kotlin Android plugins. This release is a source-module installation, not a claimed Maven Central/JitPack coordinate. A versioned release AAR is usable only when published and accompanied by the declared AndroidX dependencies (an AAR alone carries no dependency metadata).
@@ -26,6 +26,7 @@ The [combined Activity example](example-app/src/main/java/ai/busymate/sample/Cha
 6. Make the WebView shrink for the on-screen keyboard — `adjustResize` plus the `ime()` inset on an edge-to-edge window ([keyboard and window insets](docs/configuration.md#keyboard-and-window-insets)); a full-height WebView hides the composer under the keyboard.
 7. Load the chat through `BusymateLaunch.chatUrl(chatUrl, context)` so the workspace sees your SDK version and app id ([launch parameters](docs/configuration.md#launch-parameters)).
 8. Show follow-ups on your own screens: the unread badge and the message bubble ([follow-ups](docs/follow-ups.md)).
+9. Optional: proactive openers, a short message and quick replies the workspace picks for the screen the person is on ([openers](docs/openers.md)). Off by default.
 
 Install both bridges in `ComponentActivity.onCreate` before `STARTED` and before `loadUrl`. Forward `WebChromeClient.onPermissionRequest` to the microphone adapter. The microphone adapter also installs `BusymateFiles`, which answers `onShowFileChooser` with the system document picker so the chat's attach (+) button works (no new permission); without the microphone adapter call `BusymateFiles.install(activity, webView)` in `onCreate`. User tapping chat microphone/voice triggers OS permission (through the chat event, or through the chat's WebView audio request when the app has not been granted yet); opening chat does not. Denied/revoked/cancelled permission flows are explained in the guide. Supported `WEB_MESSAGE_LISTENER` is required for microphone events; no insecure fallback is provided.
 
@@ -63,13 +64,17 @@ chat.setOnClickListener { openChatScreen() }
 
 The visitor token is encrypted with an Android Keystore key and never logged. Messages are schema-checked and unknown types are dropped. No new permission.
 
+## Openers: a first message for the screen the person is on
+
+With `BusymateConfig(assistant, openers = true)` the SDK asks the server whether your workspace set an opener for the current screen (`Busymate.setScreen("Plans")`) and, if so, shows one to three message bubbles with quick replies above the chat button. A tap opens the chat seeded with that opener and the tapped reply. Off by default: no request, no timer, no state. Full guide: [docs/openers.md](docs/openers.md).
+
 ## Download the adapter
 
 `BusymateMicrophone.kt` (microphone adapter 1.0.2, wire 1) and `BusymateFiles.kt` (files adapter 1.0.0; the microphone adapter needs it) ship in this SDK and are attached to every GitHub release, with `SHA256SUMS`:
 
 - Latest release: https://github.com/serebano/busymate-ai-sdk-android/releases/latest/download/BusymateMicrophone.kt
-- Pinned, SDK 1.1.0: https://github.com/serebano/busymate-ai-sdk-android/releases/download/1.1.0/BusymateMicrophone.kt and https://github.com/serebano/busymate-ai-sdk-android/releases/download/1.1.0/BusymateFiles.kt
-- Checksums: https://github.com/serebano/busymate-ai-sdk-android/releases/download/1.1.0/SHA256SUMS (`shasum -a 256 -c SHA256SUMS --ignore-missing`)
+- Pinned, SDK 1.2.0: https://github.com/serebano/busymate-ai-sdk-android/releases/download/1.2.0/BusymateMicrophone.kt and https://github.com/serebano/busymate-ai-sdk-android/releases/download/1.2.0/BusymateFiles.kt
+- Checksums: https://github.com/serebano/busymate-ai-sdk-android/releases/download/1.2.0/SHA256SUMS (`shasum -a 256 -c SHA256SUMS --ignore-missing`)
 
 This repository and its releases are the only source of the adapter. busymate.ai no longer publishes adapter copies; its legacy `https://busymate.ai/sdk/microphone/1.0.0/` files stay frozen for existing integrations.
 
@@ -77,7 +82,7 @@ This repository and its releases are the only source of the adapter. busymate.ai
 
 Install Gradle 9.6.0, JDK 17 and Android SDK 35, then run `python3 scripts/verify-release.py` and `./gradlew :sdk:assembleRelease :sdk-compose:assembleRelease :sdk:testDebugUnitTest :example-app:assembleDebug :example-app:testDebugUnitTest :sdk:lintRelease :sdk-compose:lintRelease :example-app:lintDebug`. CI runs that real library/consumer build and publishes its AAR as a build artifact. Physical permission dialogs, tenant backend identity and app-store rollout need separate device validation.
 
-Distribution 1.1.0 differs from identity wire 2/build 2.0.0, microphone wire 1/adapter 1.0.2 and files adapter 1.0.0. [Release manifest](release-manifest.json) pins the source hashes; identity bytes are unchanged since 1.0.0. This repo owns Android SDK releases; [busymate.ai official documentation](https://busymate.ai/docs/guides/mobile-in-app-support?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-android) and artifact mirrors pin these sources. See [changelog](CHANGELOG.md) and [v2 wire contract](CONTRACT-v2.md).
+Distribution 1.2.0 differs from identity wire 2/build 2.0.0, microphone wire 1/adapter 1.0.2 and files adapter 1.0.0. [Release manifest](release-manifest.json) pins the source hashes; identity bytes are unchanged since 1.0.0. This repo owns Android SDK releases; [busymate.ai official documentation](https://busymate.ai/docs/guides/mobile-in-app-support?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-android) and artifact mirrors pin these sources. See [changelog](CHANGELOG.md) and [v2 wire contract](CONTRACT-v2.md).
 
 ## Release process
 
