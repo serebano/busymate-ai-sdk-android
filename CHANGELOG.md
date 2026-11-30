@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0
+
+Console delivery settings are honored, including caps, follow-up priority and small-screen badge-only. Named screen keys and repeat-screen counts match the server. Quick replies preserve variant/page/test metadata and report tapped; the server alone records accepted replies. Control groups report held without showing a bubble and pass attribution to the chat. Optional testing mode previews Testing openers.
+
+Openers: a proactive first message for the screen the person is on, chosen by the workspace in the Console. Off by default (slice S4 of the Openers feature; the server contract `GET /api/openers/v1` is built against, not yet live).
+
+- **Config.** `BusymateConfig(assistant, openers = false, openerCaps = BusymateOpenerCaps(perVisit = 1, perWeek = 3, quietDaysAfterDismiss = 7))`. With `openers = false` (the default) there is no request, no timer, no state and no UI work. Native apps have no widget look to read, so switch it on once Openers is on in the Console.
+- **API.** `Busymate.setScreen("Plans")` (key trimmed, at most 120 characters of `[A-Za-z0-9 _./:-]`, else ""; the same key twice does nothing; a new key cancels the pending request or timer and hides an opener still showing for the old screen). `Busymate.openers` (`StateFlow<BusymateOpener?>`) and `addOnOpenerListener(OnOpenerListener)` for Java. `Busymate.openOpener(replyIndex = null)` (tapped / replied, then opens the chat), `Busymate.dismissOpener()`. `Busymate.badge` (`StateFlow<BusymateUnread>`: unread, or the opener's messages when more).
+- **Server.** `GET <chat origin>/api/openers/v1?a&p&l&r&s=android[&v]` with `If-None-Match`, `X-Busymate-SDK`; no cookies, no redirects, 8 s, at most 8 KB; 200 / 204 / 304, anything else or malformed means no opener. In-memory cache per screen and locale with the ETag (an answer is reused for 5 minutes). Events `shown`, `tapped`, `replied`, `dismissed` go to `POST /api/openers/v1/event` (text/plain, fire and forget, no retry) with the server's `variant_id`. The visitor token is the follow-ups token, read only; nothing new is stored but the caps.
+- **Caps** (persisted in the app's private preferences): one opener per app launch, three per rolling week, none for seven days after a dismiss. Counted when the bubbles are drawn. Follow-up wins: while an unread follow-up (count or bubble) is showing, the opener is held back, not shown and not counted, and shows when nothing is unread.
+- **Trigger.** `delay` waits that many seconds on the screen (cancelled by a screen change); `scroll` and `exit` have no native signal and show at once.
+- **Launcher.** `BusymateOpenerLauncher` in `sdk-compose` (Compose, Material 3) and `ai.busymate.view.BusymateOpenerLauncher` in `sdk` (Views): follow-up bubble, one to three staggered message bubbles, quick replies, dismiss, chat button with badge; light and dark, 48dp targets, TalkBack labels, font scaling, reduced motion honoured. Visual polish still needs a design pass.
+- **Seeding.** After a tap, the next `BusymateLaunch.chatUrl(...)` appends `opener=<id>.<render>` (and `reply=<index>`) once, then forgets it. `BusymateLaunch.kt` (launch 1.1.0) changes its version constant and adds this append hook (`seed`, null unless the SDK sets it, so a copy used on its own behaves exactly as before).
+- 43 new JVM tests (wire rules, a mocked local server for 200/204/304/malformed/oversize/redirect/event, the state machine: caps, follow-up wins, triggers, seeding). Identity v1/v2 bytes, microphone adapter 1.0.2 and files adapter 1.0.0 are unchanged. Version 1.1.0 stays immutable.
+
 ## 1.1.0
 
 Follow-ups on your app's own screens: a message channel between the chat WebView and the app, an unread badge and a message bubble (owner ask 2026-11-27, "follow-ups on every surface").

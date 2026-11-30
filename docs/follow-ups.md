@@ -119,6 +119,8 @@ Call `Busymate.openChat()` just before you show the chat from your own badge or 
 | `Busymate.dismissTeaser()` | Hides the bubble; the message stays unread. |
 | `Busymate.reset()` | Your user signed out: deletes this device's visitor token and clears the badge. |
 
+Proactive openers (a message for the current screen, before any follow-up exists) are a separate, optional feature built on the same button: see [openers](openers.md). While a follow-up is unread, an opener waits.
+
 ## How it works
 
 - **Chat to app.** `Busymate.attach` registers a `WebViewCompat.addWebMessageListener` named `BusymateEvents`, and also `BusymateBridge` when that name is free (the kit v2 identity pipe uses the same name and keeps it; that is why `attach` goes after `BusymateBridge.install`). The chat posts two messages: `support.chat.v1.unread` `{n, t, at}` (count, first sentence, time) and `support.chat.v1.identity` `{v}` (an opaque visitor token for this workspace; no personal data).

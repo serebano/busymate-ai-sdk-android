@@ -4,6 +4,7 @@ import ai.busymate.Busymate
 import ai.busymate.BusymateConfig
 import ai.busymate.BusymateUnread
 import ai.busymate.compose.BusymateLauncherButton
+import ai.busymate.compose.BusymateOpenerLauncher
 import ai.busymate.compose.BusymateTeaserBubble
 import android.app.Application
 import android.content.Intent
@@ -39,6 +40,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,7 +52,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.selection.toggleable
-import ai.busymate.view.BusymateLauncherButton as BusymateLauncherButtonView
+import ai.busymate.view.BusymateOpenerLauncher as BusymateOpenerLauncherView
 import ai.busymate.view.BusymateTeaserBubble as BusymateTeaserBubbleView
 
 /** Follow-ups need the SDK before any screen exists, so the badge is right on the first frame. */
@@ -61,7 +63,8 @@ class SampleApp : Application() {
     }
 }
 
-fun DemoSettings.busymateConfig() = BusymateConfig(assistant = assistant, chatUrl = chatUrl, origins = origins())
+// openers = true: this example opts in to proactive openers (off by default; turn on once Openers is on in the Console).
+fun DemoSettings.busymateConfig() = BusymateConfig(assistant = assistant, chatUrl = chatUrl, origins = origins(), openers = true, openersTesting = openersTesting)
 
 /**
  * Stands for YOUR app's main screen: the chat WebView is closed here. The chat button carries the
@@ -92,9 +95,11 @@ private val sample = BusymateUnread(2, "Your order has shipped. Want the trackin
 @Composable
 private fun Home(openChat: () -> Unit) {
     val unread by Busymate.unread.collectAsState()
-    val teaser by Busymate.teaser.collectAsState()
     var views by rememberSaveable { mutableStateOf(false) }
     var showSample by rememberSaveable { mutableStateOf(false) }
+    var screen by rememberSaveable { mutableStateOf("Home") }
+    // Tell the SDK which screen is showing; the workspace's opener for it appears (when Openers is on).
+    LaunchedEffect(screen) { Busymate.setScreen(screen) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Column(
@@ -119,6 +124,11 @@ private fun Home(openChat: () -> Unit) {
                             FilledTonalButton(onClick = openChat) { Text("Open chat") }
                             OutlinedButton(onClick = { Busymate.refreshUnread() }) { Text("Check now") }
                         }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (name in listOf("Home", "Plans", "Checkout")) {
+                                if (screen == name) FilledTonalButton(onClick = {}) { Text(name) } else OutlinedButton(onClick = { screen = name }) { Text(name) }
+                            }
+                        }
                         Toggle("Use the View components", views) { views = it }
                         Toggle("Show a sample message", showSample) { showSample = it }
                     }
@@ -130,27 +140,15 @@ private fun Home(openChat: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (views) {
-                    // The same two components for apps built with Views (XML layouts work the same way).
-                    AndroidView(
-                        factory = { context ->
-                            BusymateTeaserBubbleView(context).apply {
-                                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                                setOnClickListener { openChat() }
-                            }
-                        },
-                        update = { it.sample = if (showSample) sample else null },
-                    )
-                    AndroidView(
-                        factory = { context -> BusymateLauncherButtonView(context).apply { setOnClickListener { openChat() } } },
-                        update = { it.sample = if (showSample) sample else null },
-                    )
+                    // The same launcher for apps built with Views (XML layouts work the same way).
+                    AndroidView(factory = { context -> BusymateOpenerLauncherView(context).apply { onOpenChat = openChat } })
                 } else if (showSample) {
                     var dismissed by rememberSaveable { mutableStateOf(false) }
                     BusymateTeaserBubble(onClick = openChat, teaser = sample.takeUnless { dismissed }, onDismiss = { dismissed = true })
                     BusymateLauncherButton(onClick = openChat, unread = sample)
                 } else {
-                    BusymateTeaserBubble(onClick = openChat, teaser = teaser)
-                    BusymateLauncherButton(onClick = openChat, unread = unread)
+                    // The ready-made launcher: follow-up bubble, opener bubbles + quick replies + dismiss, chat button with badge.
+                    BusymateOpenerLauncher(onOpenChat = openChat)
                 }
             }
         }

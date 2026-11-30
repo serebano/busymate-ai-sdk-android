@@ -49,6 +49,7 @@ class ChatActivity : ComponentActivity() {
         field("Account ID", current.accountId); field("Backend session bearer (optional)", current.backendBearer, true)
         fun toggle(name: String, value: Boolean) { toggles[name] = CheckBox(this).apply { text = name; isChecked = value; settings.addView(this) } }
         toggle("Native microphone adapter", current.microphoneEnabled)
+        toggle("Preview Testing openers", current.openersTesting)
         toggle("Handle close action", current.closeEnabled); toggle("Handle ready action", current.actionsEnabled)
         fun button(label: String, action: () -> Unit) { settings.addView(Button(this).apply { text = label; setOnClickListener { action() } }) }
         button("Apply settings / recreate WebView safely") {
@@ -56,7 +57,7 @@ class ChatActivity : ComponentActivity() {
                 fields.getValue("Exact origins (comma-separated)").text.toString(), toggles.getValue("Native microphone adapter").isChecked,
                 toggles.getValue("Handle close action").isChecked, toggles.getValue("Handle ready action").isChecked,
                 fields.getValue("Authenticated backend mint URL").text.toString(), fields.getValue("Account ID").text.toString(),
-                fields.getValue("Backend session bearer (optional)").text.toString())
+                fields.getValue("Backend session bearer (optional)").text.toString(), toggles.getValue("Preview Testing openers").isChecked)
             val error = updated.validationError()
             if (error != null) Toast.makeText(this, error, Toast.LENGTH_LONG).show() else { DemoSession.settings = updated; recreate() }
         }

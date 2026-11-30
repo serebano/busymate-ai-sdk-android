@@ -60,6 +60,7 @@ object Busymate {
     private const val OPEN_WINDOW_MS = 30_000L
     private const val MIN_REFRESH_GAP_MS = 1_500L
     private const val CLOSED_REFRESH_DELAY_MS = 800L
+    private const val SEED_WINDOW_MS = 60_000L
     private const val DISMISSED_KEY = "bm_teaser_dismissed:"
 
     private val main = Handler(Looper.getMainLooper())
@@ -71,9 +72,21 @@ object Busymate {
     private val teaserFlow = MutableStateFlow<BusymateUnread?>(null)
     private val listeners = CopyOnWriteArraySet<OnUnreadListener>()
     private val teaserListeners = CopyOnWriteArraySet<OnTeaserListener>()
+    private val openerFlow = MutableStateFlow<BusymateOpener?>(null)
+    private val badgeFlow = MutableStateFlow(BusymateUnread.NONE)
+    private val openerListeners = CopyOnWriteArraySet<OnOpenerListener>()
+    private val badgeListeners = CopyOnWriteArraySet<OnUnreadListener>()
 
     private class Session(val context: Context, val config: BusymateConfig, val origins: Set<String>, val apiOrigin: String) {
         val tokens: BusymateTokenStore by lazy { BusymateTokenStore.create(context) }
+        /** Null unless `config.openers`: with openers off nothing of that feature exists. */
+        val openers: BusymateOpenerRuntime? = if (config.openers) BusymateOpenerRuntime(
+            context, config.assistant, apiOrigin, lazy { tokens }, main, io,
+            followUpActive = { state.unread.count > 0 || state.teaser != null },
+            onPublish = { opener, badge -> if (session === this) publishOpener(this, opener, badge) },
+            caps = config.openerCaps,
+            testing = config.openersTesting,
+        ) else null
         val state = BusymateUnreadState(
             try { context.getSharedPreferences(BusymateTokenStore.PREFS, Context.MODE_PRIVATE).getString(DISMISSED_KEY + config.assistant, null) } catch (_: Exception) { null },
         )
@@ -99,6 +112,12 @@ object Busymate {
     private var refreshedAt = 0L
     private var openUntil = 0L
     private var openRequest = 0
+    private var openerBadge = 0
+    private var pendingScreen: String? = null
+    private var lastScreen = ""
+    private val seedLock = Any()
+    private var pendingSeed: List<Pair<String, String>>? = null
+    private var seedExpires = 0L
 
     /** How many mate messages wait unseen, with the newest one's preview. Starts at [BusymateUnread.NONE]. */
     @JvmStatic
@@ -110,6 +129,22 @@ object Busymate {
      */
     @JvmStatic
     val teaser: StateFlow<BusymateUnread?> = teaserFlow.asStateFlow()
+
+    /**
+     * The opener to show on the current screen ([setScreen]), or null. Always null unless
+     * [BusymateConfig.openers] is true. The ready-made [ai.busymate.view.BusymateOpenerLauncher] (and the
+     * Compose one) draw it; build your own UI over this flow if you prefer.
+     */
+    @JvmStatic
+    val openers: StateFlow<BusymateOpener?> = openerFlow.asStateFlow()
+
+    /**
+     * What a launcher badge should show: [unread], but never fewer than the messages of the opener that is
+     * showing. After the person dismisses an opener the badge stays until the chat opens. Equal to
+     * [unread] when openers are off. The built-in launcher buttons follow this.
+     */
+    @JvmStatic
+    val badge: StateFlow<BusymateUnread> = badgeFlow.asStateFlow()
 
     /** True once [init] ran with a valid assistant. */
     @JvmStatic
@@ -130,9 +165,15 @@ object Busymate {
         val next = Session(context.applicationContext, config, origins, apiOrigin)
         onMain {
             val before = session
-            if (before == null || before.config.assistant != config.assistant || before.origins != origins || before.apiOrigin != apiOrigin) {
+            if (before == null || before.config.assistant != config.assistant || before.origins != origins || before.apiOrigin != apiOrigin ||
+                before.config.openers != config.openers || before.config.openersTesting != config.openersTesting || !sameCaps(before.config.openerCaps, config.openerCaps)) {
+                before?.openers?.engine?.reset()
                 session = next
+                BusymateLaunch.seed = if (next.openers != null) ({ takeSeed() }) else null
+                synchronized(seedLock) { pendingSeed = null }
                 publish(next)
+                next.openers?.engine?.let { engine -> pendingScreen?.let(engine::setScreen) }
+                pendingScreen = null
             }
             if (!lifecycleObserved) {
                 lifecycleObserved = true
@@ -235,8 +276,12 @@ object Busymate {
     @JvmStatic
     fun openChat() = onMain {
         val current = session ?: return@onMain
+        current.openers?.engine?.tap(null)?.let { seed ->
+            synchronized(seedLock) { pendingSeed = seed; seedExpires = SystemClock.elapsedRealtime() + SEED_WINDOW_MS }
+        }
         openUntil = SystemClock.elapsedRealtime() + OPEN_WINDOW_MS
         openRequest += 1
+        current.openers?.engine?.onChatOpened()
         if (current.state.dismiss()) { remember(current); publish(current) }
         for ((view, entry) in attached.entries.toList()) if (entry.reply != null) sendOpen(view, entry)
     }
@@ -255,6 +300,7 @@ object Busymate {
         current.state.update(BusymateUnread.NONE)
         remember(current)
         publish(current)
+        current.openers?.engine?.let { engine -> val screen = engine.currentScreen; engine.reset(); engine.setScreen(screen) }
         io.execute { try { current.tokens.clear(current.config.assistant) } catch (_: Exception) { } }
     }
 
@@ -278,6 +324,93 @@ object Busymate {
     @JvmStatic
     fun removeOnTeaserListener(listener: OnTeaserListener) {
         teaserListeners.remove(listener)
+    }
+
+    // ── openers ─────────────────────────────────────────────────────────────
+
+    /**
+     * Tells the SDK which screen of your app is showing, so the workspace's opener for it can appear
+     * ("Plans", "Checkout", "Order/123"). Call it whenever the visible screen changes, also with ""
+     * when no opener should show. The key is trimmed and limited to 120 characters of letters, digits
+     * and ` _ . / : -` (anything else counts as ""). The same key twice does nothing; a new key
+     * cancels a pending request and hides an opener that was showing for the old screen.
+     *
+     * Does nothing unless [BusymateConfig.openers] is true: no request, no timer, no state.
+     */
+    @JvmStatic
+    fun setScreen(key: String?) = onMain {
+        val current = session
+        if (current == null) { pendingScreen = key; return@onMain }
+        current.openers?.engine?.setScreen(key)
+    }
+
+    /**
+     * The person taps the opener's bubble ([replyIndex] null) or one of its quick replies (its index in
+     * [BusymateOpener.quickReplies]). Records the `tapped` or `replied` event, consumes the opener and
+     * opens the chat like [openChat]; the next [ai.busymate.whitelabel.BusymateLaunch.chatUrl] carries
+     * `opener=<id>.<render>` (and `reply=<index>`) once, so the chat starts from what the person tapped.
+     * The built-in launcher calls this for you.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun openOpener(replyIndex: Int? = null) = onMain {
+        val current = session ?: return@onMain
+        val seed = current.openers?.engine?.tap(replyIndex)
+        if (seed != null) synchronized(seedLock) { pendingSeed = seed; seedExpires = SystemClock.elapsedRealtime() + SEED_WINDOW_MS }
+        openChat()
+    }
+
+    /** The person closes the opener (x): records `dismissed`, hides the bubbles and starts the quiet period. The badge stays until the chat opens. */
+    @JvmStatic
+    fun dismissOpener() = onMain { session?.openers?.engine?.dismiss() }
+
+    /** Called on the main thread with the current opener at once, then each time one shows or hides. */
+    @JvmStatic
+    fun addOnOpenerListener(listener: OnOpenerListener) {
+        if (openerListeners.add(listener)) onMain { if (listener in openerListeners) listener.onOpenerChanged(openerFlow.value) }
+    }
+
+    @JvmStatic
+    fun removeOnOpenerListener(listener: OnOpenerListener) {
+        openerListeners.remove(listener)
+    }
+
+    /** Like [addOnUnreadListener] for [badge]. */
+    @JvmStatic
+    fun addOnBadgeListener(listener: OnUnreadListener) {
+        if (badgeListeners.add(listener)) onMain { if (listener in badgeListeners) listener.onUnreadChanged(badgeFlow.value) }
+    }
+
+    @JvmStatic
+    fun removeOnBadgeListener(listener: OnUnreadListener) {
+        badgeListeners.remove(listener)
+    }
+
+    private fun takeSeed(): List<Pair<String, String>> = synchronized(seedLock) {
+        val seed = pendingSeed
+        pendingSeed = null
+        if (seed != null && SystemClock.elapsedRealtime() < seedExpires) seed else session?.openers?.engine?.controlSeed() ?: emptyList()
+    }
+
+    private fun sameCaps(a: BusymateOpenerCaps, b: BusymateOpenerCaps) =
+        a.perVisit == b.perVisit && a.perWeek == b.perWeek && a.quietDaysAfterDismiss == b.quietDaysAfterDismiss
+
+    private fun publishOpener(current: Session, opener: BusymateOpener?, badge: Int) {
+        openerBadge = badge
+        if (openerFlow.value != opener) {
+            openerFlow.value = opener
+            for (listener in openerListeners) listener.onOpenerChanged(opener)
+        }
+        publishBadge(current)
+    }
+
+    private fun publishBadge(current: Session) {
+        val unread = current.state.unread
+        val value = if (unread.count >= openerBadge) unread else BusymateUnread(openerBadge, unread.preview, unread.at)
+        if (badgeFlow.value != value) {
+            badgeFlow.value = value
+            for (listener in badgeListeners) listener.onUnreadChanged(value)
+        }
     }
 
     // ── the channel ─────────────────────────────────────────────────────────
@@ -333,6 +466,8 @@ object Busymate {
             unreadFlow.value = value
             for (listener in listeners) listener.onUnreadChanged(value)
         }
+        publishBadge(current)
+        current.openers?.engine?.onFollowUpChanged()
     }
 
     /** Remembers WHICH message was dismissed (a digest of its time, never its text). */

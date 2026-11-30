@@ -62,14 +62,14 @@ private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
  * where you show your chat screen. Colours and shapes come from your [MaterialTheme]; the badge
  * scales with the system font size; TalkBack reads "Chat, 2 unread messages".
  *
- * @param unread the value to show; by default collected from [Busymate.unread].
+ * @param unread the value to show; by default collected from [Busymate.badge] (the unread count, or the messages of an opener that is showing).
  * @param icon your own icon; the default is a chat bubble.
  */
 @Composable
 fun BusymateLauncherButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    unread: BusymateUnread = Busymate.unread.collectAsState().value,
+    unread: BusymateUnread = Busymate.badge.collectAsState().value,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = contentColorFor(containerColor),
     shape: Shape = FloatingActionButtonDefaults.shape,

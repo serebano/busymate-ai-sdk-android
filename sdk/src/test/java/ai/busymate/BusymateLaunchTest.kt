@@ -40,4 +40,20 @@ class BusymateLaunchTest {
         assertEquals("https://busymate.ai/chat/w/demos?channel=android&sdkVersion=1.0.5&hostAppId=ai.busymate.sample#x",
             BusymateLaunch.launchUrl("https://busymate.ai/chat/w/demos?sdkVersion=9&channel=android&hostAppId=evil#x", "1.0.5", "ai.busymate.sample"))
     }
+
+    @Test fun openerSeedIsAppendedEncodedAndReplacesEarlierOnes() {
+        val url = "$base&opener=old.x&reply=9"
+        assertEquals("$base&sdkVersion=1.2.0&opener=op_1.r1&reply=1",
+            BusymateLaunch.launchUrl(url, "1.2.0", null, listOf("opener" to "op_1.r1", "reply" to "1")))
+        assertTrue(BusymateLaunch.launchUrl(base, "1.2.0", null, listOf("opener" to "a b&c")).endsWith("opener=a%20b%26c"))
+    }
+
+    @Test fun seedProviderIsReadByTheEntryPointAndNullAddsNothing() {
+        try {
+            BusymateLaunch.seed = { listOf("opener" to "op_1.r1") }
+            assertTrue(BusymateLaunch.chatUrl(base, "ai.busymate.sample").endsWith("&opener=op_1.r1"))
+            BusymateLaunch.seed = null
+            assertFalse(BusymateLaunch.chatUrl(base, "ai.busymate.sample").contains("opener"))
+        } finally { BusymateLaunch.seed = null }
+    }
 }
