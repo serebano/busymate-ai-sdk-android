@@ -57,7 +57,13 @@ internal object BusymateOpenerRules {
         val trigger = json.optJSONObject("trigger") ?: return null
         val kind = (trigger.opt("kind") as? String)?.takeIf { it in KINDS } ?: return null
         val value = (trigger.opt("value") as? Number)?.toDouble()?.takeIf { !it.isNaN() } ?: return null
-        return BusymateOpener(id, render, variant, messages, replies, BusymateOpenerTrigger(kind, value.coerceIn(0.0, MAX_TRIGGER_SECONDS.toDouble()).toInt()), screen)
+        val rawCaps = json.optJSONObject("caps")
+        fun cap(key: String, default: Int): Int = (rawCaps?.opt(key) as? Number)?.toDouble()
+            ?.takeIf { it.isFinite() && it >= 0 }?.coerceAtMost(100000.0)?.toInt() ?: default
+        val caps = rawCaps?.let { BusymateOpenerCaps(cap("per_visit", 1), cap("per_week", 3), cap("quiet_days", 7)) }
+        return BusymateOpener(id, render, variant, messages, replies, BusymateOpenerTrigger(kind, value.coerceIn(0.0, MAX_TRIGGER_SECONDS.toDouble()).toInt()), screen,
+            caps, rawCaps?.optBoolean("followups_win", true) ?: true, rawCaps?.optBoolean("small_screen_badge_only", false) ?: false,
+            json.optBoolean("test", false), rawCaps?.optBoolean("sound", false) ?: false)
     }
 
     /** Control characters stripped, empty ones dropped; null when the list breaks the contract (not an array, too many, too long). */
@@ -74,30 +80,39 @@ internal object BusymateOpenerRules {
     }
 
     /** `?a=&p=&l=&r=&s=[&v=]`, percent-encoded. */
-    fun query(assistant: String, screen: String, locale: String, returning: Boolean, visitor: String?): String {
+    fun query(assistant: String, screen: String, locale: String, returning: Boolean, visitor: String?, testing: Boolean = false, visits: Int = 1): String {
         val items = ArrayList<Pair<String, String>>()
         items += "a" to assistant
-        items += "p" to screen
+        items += "p" to pageKey(screen)
         items += "l" to locale
         items += "r" to (if (returning) "1" else "0")
         items += "s" to "android"
+        items += "n" to visits.coerceIn(1, 1000000).toString()
+        if (testing) items += "x" to "1"
         if (visitor != null) items += "v" to visitor
         return items.joinToString("&") { encode(it.first) + "=" + encode(it.second) }
     }
 
+    fun pageKey(screen: String): String = if (screen.startsWith("/") || screen.startsWith("screen:")) screen else "screen:$screen"
+
     private fun encode(value: String) = java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
     /** The event POST body: `variant_id` and `v` are left out when there is none. */
-    fun eventBody(assistant: String, opener: BusymateOpener, visitor: String?, event: String): String {
+    fun eventBody(assistant: String, opener: BusymateOpener, visitor: String?, event: String, replyIndex: Int? = null): String {
         val json = JSONObject().put("a", assistant).put("id", opener.id).put("render", opener.render)
+        if (event == "held") json.remove("render")
         if (opener.variantId != null) json.put("variant_id", opener.variantId)
         if (visitor != null) json.put("v", visitor)
-        return json.put("s", "android").put("p", opener.screen).put("e", event).toString()
+        if (event == "tapped" || event == "replied") json.put("i", replyIndex ?: -1)
+        if (opener.isTest) json.put("x", 1)
+        return json.put("s", "android").put("p", pageKey(opener.screen)).put("e", if (event == "replied") "tapped" else event).toString()
     }
 
     /** The chat URL's seeding items: `opener=<id>.<render>` and, for a tapped quick reply, `reply=<index>`. */
     fun seedItems(opener: BusymateOpener, replyIndex: Int?): List<Pair<String, String>> =
-        listOfNotNull("opener" to "${opener.id}.${opener.render}", replyIndex?.let { "reply" to it.toString() })
+        listOfNotNull("opener" to "${opener.id}.${opener.render}", replyIndex?.let { "reply" to it.toString() },
+            opener.variantId?.let { "opener_variant" to it }, "opener_page" to pageKey(opener.screen),
+            if (opener.isTest) "opener_test" to "1" else null)
 
     /** What is persisted per assistant: when openers were shown (last 7 days) and when one was last dismissed. */
     data class CapsState(val shownAt: List<Long> = emptyList(), val dismissedAt: Long = 0L) {

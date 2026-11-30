@@ -49,4 +49,5 @@ class BusymateConfig @JvmOverloads constructor(
     val origins: List<String> = emptyList(),
     val openers: Boolean = false,
     val openerCaps: BusymateOpenerCaps = BusymateOpenerCaps(),
+    val openersTesting: Boolean = false,
 )

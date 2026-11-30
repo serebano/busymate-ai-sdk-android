@@ -28,6 +28,11 @@ data class BusymateOpener(
     val quickReplies: List<String>,
     val trigger: BusymateOpenerTrigger,
     val screen: String,
+    val caps: BusymateOpenerCaps? = null,
+    val followupsWin: Boolean = true,
+    val smallScreenBadgeOnly: Boolean = false,
+    val isTest: Boolean = false,
+    val sound: Boolean = false,
 )
 
 /** For hosts that do not collect [Busymate.openers]: the opener to show, or null to hide it. Main thread. */
@@ -42,7 +47,7 @@ fun interface OnOpenerListener {
  * @property perWeek openers shown in any rolling 7 days (default 3).
  * @property quietDaysAfterDismiss days without an opener after the person dismisses one (default 7).
  */
-class BusymateOpenerCaps @JvmOverloads constructor(
+data class BusymateOpenerCaps @JvmOverloads constructor(
     val perVisit: Int = 1,
     val perWeek: Int = 3,
     val quietDaysAfterDismiss: Int = 7,

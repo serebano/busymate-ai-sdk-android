@@ -14,6 +14,7 @@ data class DemoSettings(
     val backendUrl: String = "",
     val accountId: String = "",
     val backendBearer: String = "",
+    val openersTesting: Boolean = false,
 ) {
     fun identityConfig(
         mint: (Map<String, Any?>, (BusymateBridge.MintResult) -> Unit) -> Unit,

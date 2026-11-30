@@ -85,6 +85,7 @@ object Busymate {
             followUpActive = { state.unread.count > 0 || state.teaser != null },
             onPublish = { opener, badge -> if (session === this) publishOpener(this, opener, badge) },
             caps = config.openerCaps,
+            testing = config.openersTesting,
         ) else null
         val state = BusymateUnreadState(
             try { context.getSharedPreferences(BusymateTokenStore.PREFS, Context.MODE_PRIVATE).getString(DISMISSED_KEY + config.assistant, null) } catch (_: Exception) { null },
@@ -385,7 +386,7 @@ object Busymate {
     private fun takeSeed(): List<Pair<String, String>> = synchronized(seedLock) {
         val seed = pendingSeed
         pendingSeed = null
-        if (seed != null && SystemClock.elapsedRealtime() < seedExpires) seed else emptyList()
+        if (seed != null && SystemClock.elapsedRealtime() < seedExpires) seed else session?.openers?.engine?.controlSeed() ?: emptyList()
     }
 
     private fun sameCaps(a: BusymateOpenerCaps, b: BusymateOpenerCaps) =

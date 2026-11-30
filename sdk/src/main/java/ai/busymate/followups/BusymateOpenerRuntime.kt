@@ -17,9 +17,17 @@ internal class BusymateOpenerRuntime(
     private val followUpActive: () -> Boolean,
     private val onPublish: (BusymateOpener?, Int) -> Unit,
     caps: BusymateOpenerCaps,
+    private val testing: Boolean = false,
 ) : BusymateOpenerEngine.Env {
     val engine = BusymateOpenerEngine(this, caps)
     private val key = CAPS_KEY + assistant
+    private var visits = 1
+
+    override fun recordScreenVisit(screen: String): Int {
+        val visitKey = "bm_opener_screen:" + assistant + ":" + BusymateOpenerRules.pageKey(screen)
+        visits = try { (prefs().getInt(visitKey, 0) + 1).coerceIn(1, 1000000).also { prefs().edit().putInt(visitKey, it).apply() } } catch (_: Exception) { 1 }
+        return visits
+    }
 
     override fun now() = System.currentTimeMillis()
 
@@ -29,16 +37,17 @@ internal class BusymateOpenerRuntime(
     }
 
     override fun fetch(screen: String, locale: String, etag: String?, done: (BusymateOpenerClient.Fetch) -> Unit) {
+        val count = visits
         io.execute {
             val visitor = visitor()
-            val result = BusymateOpenerClient.fetch(apiOrigin, assistant, screen, locale, visitor != null, visitor, etag, BusymateLaunch.SDK_VERSION)
+            val result = BusymateOpenerClient.fetch(apiOrigin, assistant, screen, locale, visitor != null, visitor, etag, BusymateLaunch.SDK_VERSION, testing, count)
             main.post { done(result) }
         }
     }
 
-    override fun sendEvent(opener: BusymateOpener, event: String) {
+    override fun sendEvent(opener: BusymateOpener, event: String, replyIndex: Int?) {
         io.execute {
-            BusymateOpenerClient.postEvent(apiOrigin, BusymateOpenerRules.eventBody(assistant, opener, visitor(), event), BusymateLaunch.SDK_VERSION)
+            BusymateOpenerClient.postEvent(apiOrigin, BusymateOpenerRules.eventBody(assistant, opener, visitor(), event, replyIndex), BusymateLaunch.SDK_VERSION)
         }
     }
 
@@ -52,7 +61,18 @@ internal class BusymateOpenerRuntime(
 
     override fun followUpActive() = followUpActive.invoke()
 
-    override fun publish(opener: BusymateOpener?, badge: Int) = onPublish(opener, badge)
+    private var sounded: String? = null
+    override fun publish(opener: BusymateOpener?, badge: Int) {
+        if (opener?.sound == true && sounded != opener.id) {
+            sounded = opener.id
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            if (audio?.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL &&
+                android.provider.Settings.System.getInt(context.contentResolver, android.provider.Settings.System.SOUND_EFFECTS_ENABLED, 0) != 0) {
+                audio.playSoundEffect(android.media.AudioManager.FX_KEY_CLICK)
+            }
+        }
+        onPublish(opener, badge)
+    }
 
     private fun visitor(): String? = try { tokens.value.load(assistant) } catch (_: Exception) { null }
 

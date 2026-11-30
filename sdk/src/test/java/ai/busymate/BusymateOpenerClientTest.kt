@@ -55,7 +55,7 @@ class BusymateOpenerClientTest {
         assertEquals("op_1", got.opener.id); assertEquals("\"abc\"", got.etag)
         val (method, target, headers) = requests.single()
         assertEquals("GET", method)
-        assertEquals("/api/openers/v1?a=acme&p=Plans&l=en-US&r=1&s=android&v=tok", target)
+        assertEquals("/api/openers/v1?a=acme&p=screen%3APlans&l=en-US&r=1&s=android&n=1&v=tok", target)
         assertEquals("android/1.2.0", headers["x-busymate-sdk"]); assertEquals("\"old\"", headers["if-none-match"])
         assertNull(headers["cookie"])
     }

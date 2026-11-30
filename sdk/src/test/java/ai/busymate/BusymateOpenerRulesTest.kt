@@ -79,21 +79,21 @@ class BusymateOpenerRulesTest {
     }
 
     @Test fun queryCarriesTheContractFieldsEncoded() {
-        assertEquals("a=acme&p=Order%2F12%203&l=en-US&r=0&s=android", BusymateOpenerRules.query("acme", "Order/12 3", "en-US", false, null))
-        assertEquals("a=acme&p=Plans&l=fr&r=1&s=android&v=tok-en", BusymateOpenerRules.query("acme", "Plans", "fr", true, "tok-en"))
+        assertEquals("a=acme&p=screen%3AOrder%2F12%203&l=en-US&r=0&s=android&n=1", BusymateOpenerRules.query("acme", "Order/12 3", "en-US", false, null))
+        assertEquals("a=acme&p=screen%3APlans&l=fr&r=1&s=android&n=1&v=tok-en", BusymateOpenerRules.query("acme", "Plans", "fr", true, "tok-en"))
     }
 
     @Test fun eventBodyOmitsVariantAndVisitorWhenAbsent() {
         val withBoth = JSONObject(BusymateOpenerRules.eventBody("acme", opener(), "tok", "shown"))
         assertEquals(setOf("a", "id", "render", "variant_id", "v", "s", "p", "e"), withBoth.keys().asSequence().toSet())
-        assertEquals("android", withBoth.getString("s")); assertEquals("Plans", withBoth.getString("p")); assertEquals("shown", withBoth.getString("e"))
+        assertEquals("android", withBoth.getString("s")); assertEquals("screen:Plans", withBoth.getString("p")); assertEquals("shown", withBoth.getString("e"))
         val bare = JSONObject(BusymateOpenerRules.eventBody("acme", opener(body(variant = null)), null, "dismissed"))
         assertEquals(setOf("a", "id", "render", "s", "p", "e"), bare.keys().asSequence().toSet())
     }
 
     @Test fun seedItems() {
-        assertEquals(listOf("opener" to "op_1.r1"), BusymateOpenerRules.seedItems(opener(), null))
-        assertEquals(listOf("opener" to "op_1.r1", "reply" to "1"), BusymateOpenerRules.seedItems(opener(), 1))
+        assertEquals(listOf("opener" to "op_1.r1", "opener_variant" to "v-a", "opener_page" to "screen:Plans"), BusymateOpenerRules.seedItems(opener(), null))
+        assertEquals(listOf("opener" to "op_1.r1", "reply" to "1", "opener_variant" to "v-a", "opener_page" to "screen:Plans"), BusymateOpenerRules.seedItems(opener(), 1))
     }
 
     @Test fun capsPerVisitPerWeekAndQuietPeriod() {
@@ -118,4 +118,18 @@ class BusymateOpenerRulesTest {
         assertEquals(CapsState(), CapsState.decode("zzz"))
         assertEquals(CapsState(), CapsState.decode("d=x;s=1"))
     }
+    @Test fun consoleSettingsAndTestTrafficSurviveTheWire() {
+        val json = JSONObject(body()).put("caps", JSONObject().put("per_visit", 4).put("per_week", 8).put("quiet_days", 2)
+            .put("followups_win", false).put("small_screen_badge_only", true)).put("test", true)
+        val o = opener(json.toString())
+        assertEquals(BusymateOpenerCaps(4, 8, 2), o.caps)
+        assertFalse(o.followupsWin); assertTrue(o.smallScreenBadgeOnly)
+        val e = JSONObject(BusymateOpenerRules.eventBody("acme", o, null, "tapped", 1))
+        assertEquals("tapped", e.getString("e")); assertEquals(1, e.getInt("i")); assertEquals(1, e.getInt("x"))
+        assertEquals("screen:Plans", e.getString("p"))
+        val seed = BusymateOpenerRules.seedItems(o, 1).toMap()
+        assertEquals("1", seed["opener_test"]); assertEquals("v-a", seed["opener_variant"])
+        assertTrue(BusymateOpenerRules.query("acme", "Plans", "en", false, null, true, 2).contains("n=2"))
+    }
+
 }

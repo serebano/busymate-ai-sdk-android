@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -69,7 +70,7 @@ fun BusymateOpenerLauncher(
     if (opener != null) last = opener
     Column(modifier = modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BusymateTeaserBubble(onClick = onOpenChat, teaser = teaser)
-        val shown = opener != null && teaser == null
+        val shown = opener != null && (teaser == null || !opener.followupsWin) && (!opener.smallScreenBadgeOnly || LocalConfiguration.current.screenWidthDp >= 600)
         AnimatedVisibility(visible = shown, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
             last?.let { OpenerStack(it, onOpenChat) }
         }

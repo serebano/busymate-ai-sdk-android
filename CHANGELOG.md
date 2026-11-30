@@ -2,6 +2,8 @@
 
 ## 1.2.0
 
+Console delivery settings are honored, including caps, follow-up priority and small-screen badge-only. Named screen keys and repeat-screen counts match the server. Quick replies preserve variant/page/test metadata and report tapped; the server alone records accepted replies. Control groups report held without showing a bubble and pass attribution to the chat. Optional testing mode previews Testing openers.
+
 Openers: a proactive first message for the screen the person is on, chosen by the workspace in the Console. Off by default (slice S4 of the Openers feature; the server contract `GET /api/openers/v1` is built against, not yet live).
 
 - **Config.** `BusymateConfig(assistant, openers = false, openerCaps = BusymateOpenerCaps(perVisit = 1, perWeek = 3, quietDaysAfterDismiss = 7))`. With `openers = false` (the default) there is no request, no timer, no state and no UI work. Native apps have no widget look to read, so switch it on once Openers is on in the Console.

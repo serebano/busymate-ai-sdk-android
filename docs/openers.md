@@ -37,7 +37,7 @@ Set up `init` and `attach` as in [follow-ups](follow-ups.md); openers use the sa
 1. `GET <chat origin>/api/openers/v1?a=<assistant>&p=<screen>&l=<locale>&r=<0|1 returning>&s=android[&v=<visitor token>]` with `X-Busymate-SDK` and `If-None-Match`. No cookies, redirects are not followed, 8 s timeout. `204` means no opener for this screen; `304` keeps the cached one; anything else, a malformed body, or more than 8 KB means no opener. Nothing is logged.
 2. Answers are cached in memory per screen and locale (with the ETag) and reused for five minutes.
 3. The trigger decides when: `delay` waits that many seconds (0 to 60) on the screen; `scroll` and `exit` have no native signal and show at once.
-4. When the bubbles are drawn: `POST /api/openers/v1/event` with `e = shown`. A tap on a bubble sends `tapped`, a quick reply `replied`, the dismiss control `dismissed`; each once per opener, with the `variant_id` the server chose. Text/plain, fire and forget, no retry.
+4. When the bubbles are drawn: `POST /api/openers/v1/event` with `e = shown`. A tap on a bubble sends `tapped`, a quick reply `tapped` with its reply index, the dismiss control `dismissed`; each once per opener, with the `variant_id` the server chose. Text/plain, fire and forget, no retry.
 5. Badge: while an opener shows, the launcher badge shows the larger of the unread count and the number of bubbles. After a dismiss the bubbles go and the badge stays until the chat opens.
 6. A tap consumes the opener (not shown again this launch) and opens the chat; the next `BusymateLaunch.chatUrl(...)` carries `opener=<id>.<render>` and, for a reply, `reply=<index>` (0-based), once.
 
@@ -68,3 +68,12 @@ Busymate.addOnOpenerListener(opener -> { /* null hides */ });   // main thread, 
 | `BusymateOpenerLauncher` (Compose / View) | The ready-made launcher. |
 
 Wording: override `busymate_opener_message`, `busymate_opener_reply` and `busymate_opener_dismiss` in your app's resources. The example app's main screen turns openers on, has Home / Plans / Checkout buttons that call `setScreen`, and uses the launcher in both flavours.
+
+## Console settings and test mode
+
+The SDK sends named screens as `screen:Plans`; a path such as `/pricing` stays a path. Use the corresponding key in Console targeting. Limits returned by the Console take precedence over SDK defaults, including the per-visit/week caps, quiet period, follow-up priority and small-screen badge-only setting.
+
+Quick replies send a `tapped` event with the reply index. The server records `replied` only after the chat accepts that reply. The selected variant, screen and test marker travel into the seeded chat, keeping Shown and Learning attached to the right opener. Test impressions do not update learning counters.
+Use `BusymateConfig(..., openersTesting = true)` to preview a workspace in Testing mode.
+
+Screen transitions include `n`, the number of visits to that screen for this assistant. Repeating the current screen key or refreshing unread does not add a visit; call `setScreen` when navigation changes (including clearing it when leaving a screen). Web counts last for the tab session; native apps persist counts locally. This enables Console rules such as showing on the second visit.

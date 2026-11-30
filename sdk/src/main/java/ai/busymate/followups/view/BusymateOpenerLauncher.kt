@@ -85,7 +85,7 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
     private var drawn: BusymateOpener? = null
 
     private fun render() {
-        val show = opener?.takeIf { !teaserShowing }
+        val show = opener?.takeIf { (!teaserShowing || !it.followupsWin) && (!it.smallScreenBadgeOnly || resources.configuration.screenWidthDp >= 600) }
         if (show == drawn) return
         drawn = show
         stack.removeAllViews()

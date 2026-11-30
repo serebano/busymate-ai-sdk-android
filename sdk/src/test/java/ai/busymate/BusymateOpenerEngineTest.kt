@@ -24,11 +24,13 @@ class BusymateOpenerEngineTest {
         var stored: String? = null
         val published = mutableListOf<Pair<BusymateOpener?, Int>>()
         var locale = "en-US"
+        val visits = HashMap<String, Int>()
+        override fun recordScreenVisit(screen: String): Int = ((visits[screen] ?: 0) + 1).also { visits[screen] = it }
 
         override fun now() = now
         override fun postDelayed(delayMs: Long, task: Runnable): () -> Unit { val t = Timer(now + delayMs, task); timers += t; return { t.cancelled = true } }
         override fun fetch(screen: String, locale: String, etag: String?, done: (Fetch) -> Unit) { fetches += Triple(screen, locale, etag); done(answers[screen] ?: Fetch.None) }
-        override fun sendEvent(opener: BusymateOpener, event: String) { events += opener.id to event }
+        override fun sendEvent(opener: BusymateOpener, event: String, replyIndex: Int?) { events += opener.id to event }
         override fun loadCaps() = stored
         override fun saveCaps(value: String) { stored = value }
         override fun locale() = locale
@@ -171,7 +173,7 @@ class BusymateOpenerEngineTest {
     @Test fun tapRecordsTappedConsumesAndSeedsOnce() {
         val w = World(); w.answers["Plans"] = Fetch.Got(opener(), null)
         val e = engine(w, BusymateOpenerCaps(perVisit = 5, perWeek = 5)); e.setScreen("Plans")
-        assertEquals(listOf("opener" to "op_1.r1"), e.tap(null))
+        assertEquals(listOf("opener" to "op_1.r1", "opener_variant" to "v1", "opener_page" to "screen:Plans"), e.tap(null))
         assertNull(w.shown); assertEquals(listOf("op_1" to "shown", "op_1" to "tapped"), w.events)
         assertNull(e.tap(null)) // consumed: nothing to tap twice
         e.setScreen("Home"); e.setScreen("Plans") // cached; consumed this visit
@@ -181,27 +183,27 @@ class BusymateOpenerEngineTest {
     @Test fun replyRecordsRepliedWithItsIndex() {
         val w = World(); w.answers["Plans"] = Fetch.Got(opener(), null)
         val e = engine(w); e.setScreen("Plans")
-        assertEquals(listOf("opener" to "op_1.r1", "reply" to "1"), e.tap(1))
-        assertEquals("replied", w.events.last().second)
+        assertEquals(listOf("opener" to "op_1.r1", "reply" to "1", "opener_variant" to "v1", "opener_page" to "screen:Plans"), e.tap(1))
+        assertEquals("tapped", w.events.last().second)
     }
 
     @Test fun anOutOfRangeReplyCountsAsABubbleTap() {
         val w = World(); w.answers["Plans"] = Fetch.Got(opener(), null)
         val e = engine(w); e.setScreen("Plans")
-        assertEquals(listOf("opener" to "op_1.r1"), e.tap(9))
+        assertEquals(listOf("opener" to "op_1.r1", "opener_variant" to "v1", "opener_page" to "screen:Plans"), e.tap(9))
         assertEquals("tapped", w.events.last().second)
     }
 
-    @Test fun cachedAnswerIsReusedThenRevalidatedWithItsEtag() {
+    @Test fun newVisitRechecksTargetingInsteadOfReusingThePriorVisit() {
         val w = World(); w.answers["Plans"] = Fetch.Got(opener(), "\"e1\"")
         val caps = BusymateOpenerCaps(perVisit = 9, perWeek = 9)
         val e = engine(w, caps); e.setScreen("Plans"); e.dismiss()
         e.setScreen("Home"); e.setScreen("Plans")
-        assertEquals(listOf("Plans", "Home"), w.fetches.map { it.first }) // no second Plans request while fresh
+        assertEquals(listOf("Plans", "Home", "Plans"), w.fetches.map { it.first }) // targeting may change by visit count
         w.advance(BusymateOpenerEngine.FRESH_MS + 1)
         w.answers["Plans"] = Fetch.NotModified
         e.setScreen("Home"); e.setScreen("Plans")
-        assertEquals("\"e1\"", w.fetches.last().third) // If-None-Match
+        assertNull(w.fetches.last().third) // prior visit cache must not suppress new targeting
     }
 
     @Test fun localeIsPartOfTheCacheKey() {
@@ -221,4 +223,26 @@ class BusymateOpenerEngineTest {
         val e = engine(w); e.setScreen("Plans"); e.reset()
         assertNull(w.shown); assertEquals("", e.currentScreen)
     }
+    @Test fun repeatScreenDoesNotReuseFirstVisitNoOpener() {
+        val w = World(); val e = engine(w)
+        e.setScreen("Plans"); e.setScreen("Plans")
+        assertEquals(1, w.visits["Plans"])
+        e.setScreen("Home")
+        w.answers["Plans"] = Fetch.Got(opener(), null)
+        e.setScreen("Plans")
+        assertEquals(2, w.visits["Plans"])
+        assertEquals("op_1", w.shown?.id)
+        assertEquals(3, w.fetches.size)
+    }
+
+    @Test fun holdoutNeverShowsAndSeedsOnlyTheControlAtManualOpen() {
+        val w = World(); val e = engine(w)
+        w.answers["Plans"] = Fetch.Held(opener().copy(messages = emptyList(), render = ""))
+        e.setScreen("Plans")
+        assertNull(w.shown); assertEquals(0, w.badge)
+        assertEquals(listOf("op_1" to "held"), w.events)
+        assertEquals("op_1.v1", e.controlSeed().toMap()["opener_held"])
+        assertTrue(e.controlSeed().isEmpty())
+    }
+
 }
