@@ -29,7 +29,7 @@
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerEngine.kt": "c5348e8f7ea45f179d79773f99442c2339610c755fb80dd6caa6d6ffdb512455",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerRules.kt": "efc057b1f46cadf77422557cb3b31fcda174ed252752ed38efc83a7c149e99f0",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerRuntime.kt": "7a9559f41cc9a9848477f0c4247431ce560fbb4072a644c49a164f019ae46660",
-    "sdk/src/main/java/ai/busymate/followups/view/BusymateOpenerLauncher.kt": "90fd86a942fed2e31c575ea5023eaef462e21314726271e6f79a18523984a117",
+    "sdk/src/main/java/ai/busymate/followups/view/BusymateOpenerLauncher.kt": "212adc4db257a068d241cd620a51f106acf62d56e1f2fbcce4dc2cec06910c40",
     "sdk-compose/src/main/java/ai/busymate/compose/BusymateOpenerLauncher.kt": "f8292c4fd18a022586d4a3bbc74f763d25bba5261d17e315552926b7b21255a3"
   },
   "adapterAssets": [

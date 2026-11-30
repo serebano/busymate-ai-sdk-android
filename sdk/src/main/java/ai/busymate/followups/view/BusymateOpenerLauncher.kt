@@ -8,7 +8,7 @@ import ai.busymate.sdk.R
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Rect
+import android.graphics.Canvas
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
@@ -43,9 +43,11 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
     private val teaserBubble = BusymateTeaserBubble(context)
     private val stack = LinearLayout(context)
     private val scroll = object : ScrollView(context) {
-        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-            super.onSizeChanged(w, h, oldw, oldh)
-            clipBounds = Rect(0, 0, w, h)
+        override fun dispatchDraw(canvas: Canvas) {
+            val saved = canvas.save()
+            canvas.clipRect(scrollX, scrollY, scrollX + width, scrollY + height)
+            super.dispatchDraw(canvas)
+            canvas.restoreToCount(saved)
         }
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val cap = (resources.displayMetrics.heightPixels * 0.65f).toInt()
