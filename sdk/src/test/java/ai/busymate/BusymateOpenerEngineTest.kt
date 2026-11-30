@@ -24,12 +24,14 @@ class BusymateOpenerEngineTest {
         var stored: String? = null
         val published = mutableListOf<Pair<BusymateOpener?, Int>>()
         var locale = "en-US"
+        var deferred: ((Fetch) -> Unit)? = null
+        var deferFetch = false
         val visits = HashMap<String, Int>()
         override fun recordScreenVisit(screen: String): Int = ((visits[screen] ?: 0) + 1).also { visits[screen] = it }
 
         override fun now() = now
         override fun postDelayed(delayMs: Long, task: Runnable): () -> Unit { val t = Timer(now + delayMs, task); timers += t; return { t.cancelled = true } }
-        override fun fetch(screen: String, locale: String, etag: String?, done: (Fetch) -> Unit) { fetches += Triple(screen, locale, etag); done(answers[screen] ?: Fetch.None) }
+        override fun fetch(screen: String, locale: String, etag: String?, done: (Fetch) -> Unit) { fetches += Triple(screen, locale, etag); if (deferFetch) deferred = done else done(answers[screen] ?: Fetch.None) }
         override fun sendEvent(opener: BusymateOpener, event: String, replyIndex: Int?) { events += opener.id to event }
         override fun loadCaps() = stored
         override fun saveCaps(value: String) { stored = value }
@@ -46,6 +48,37 @@ class BusymateOpenerEngineTest {
         BusymateOpener(id, "r1", "v1", List(messages) { "m$it" }, listOf("Yes", "No"), BusymateOpenerTrigger(kind, delay), screen)
 
     private fun engine(world: World, caps: BusymateOpenerCaps = BusymateOpenerCaps()) = BusymateOpenerEngine(world, caps)
+
+    @Test fun identityResetRejectsOldInFlightPersonalResponse() {
+        val w = World(); w.deferFetch = true
+        val e = engine(w)
+        e.setScreen("Plans")
+        val visitorAResponse = w.deferred!!
+        e.reset() // the synchronous identity-message hook runs before token replacement
+        e.setScreen("Plans")
+        visitorAResponse(Fetch.Got(opener("private-a"), "a", false))
+        assertNull(w.shown)
+        w.deferred!!(Fetch.Got(opener("private-b"), "b", false))
+        assertEquals("private-b", w.shown?.id)
+    }
+
+    @Test fun privateAnswersNeverSupplyAnEtagAndResetCancelsPersonalDelay() {
+        val w = World()
+        w.answers["Plans"] = Fetch.Got(opener(delay = 5), "personal", cacheable = false)
+        val e = engine(w)
+        e.setScreen("Plans")
+        e.reset() // identity changes before the personal response can appear
+        w.advance(6000)
+        assertNull(w.shown)
+        w.visits.clear()
+        e.setScreen("Plans")
+        assertNull(w.fetches.last().third)
+        e.setScreen("Home")
+        w.visits.clear()
+        e.setScreen("Plans")
+        assertNull(w.fetches.last().third)
+        assertEquals(4, w.fetches.size)
+    }
 
     @Test fun nothingHappensUntilAScreenIsSet() {
         val w = World(); val e = engine(w)

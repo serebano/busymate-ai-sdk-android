@@ -73,7 +73,11 @@ internal class BusymateOpenerEngine(private val env: Env, private val caps: Busy
             if (gen != generation) return@fetch
             when (result) {
                 is BusymateOpenerClient.Fetch.Held -> { heldControl = result.opener; env.sendEvent(result.opener, "held") }
-                is BusymateOpenerClient.Fetch.Got -> { cache[cacheKey] = Cached(result.opener, result.etag, env.now()); arrive(result.opener, gen) }
+                is BusymateOpenerClient.Fetch.Got -> {
+                    if (result.cacheable) cache[cacheKey] = Cached(result.opener, result.etag, env.now()) else cache.remove(cacheKey)
+                    arrive(result.opener, gen)
+                }
+                BusymateOpenerClient.Fetch.UncachedNone -> { cache.remove(cacheKey); arrive(null, gen) }
                 BusymateOpenerClient.Fetch.None -> { cache[cacheKey] = Cached(null, null, env.now()); arrive(null, gen) }
                 BusymateOpenerClient.Fetch.NotModified -> if (cached != null) { cache[cacheKey] = Cached(cached.opener, cached.etag, env.now()); arrive(cached.opener, gen) }
             }

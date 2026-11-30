@@ -6,9 +6,10 @@ import java.net.URL
 /** `GET /api/openers/v1` and `POST /api/openers/v1/event`: no cookies, no redirects, 8 s, nothing logged. */
 internal object BusymateOpenerClient {
     sealed class Fetch {
-        data class Got(val opener: BusymateOpener, val etag: String?) : Fetch()
+        data class Got(val opener: BusymateOpener, val etag: String?, val cacheable: Boolean = true) : Fetch()
         data class Held(val opener: BusymateOpener) : Fetch()
         object None : Fetch()
+        object UncachedNone : Fetch()
         object NotModified : Fetch()
     }
 
@@ -28,6 +29,7 @@ internal object BusymateOpenerClient {
                 if (etag != null) setRequestProperty("If-None-Match", etag)
             }
             val status = connection.responseCode
+            val headersCacheable = cacheable(connection.getHeaderField("Cache-Control"), null)
             if (status == 204) {
                 val parts = connection.getHeaderField("x-opener-holdout")?.split(".")
                 if (parts?.size == 2 && parts.all { Regex("[a-fA-F0-9-]{36}").matches(it) }) {
@@ -45,15 +47,21 @@ internal object BusymateOpenerClient {
                 if (size > BusymateOpenerRules.MAX_BODY) null else String(buffer, 0, size, Charsets.UTF_8)
             } else null
             when (val parsed = BusymateOpenerRules.interpret(status, text, screen)) {
-                is BusymateOpenerRules.Parsed.Opener -> Fetch.Got(parsed.value, connection.getHeaderField("ETag")?.takeIf { it.length <= 256 && it.none(Char::isISOControl) })
-                BusymateOpenerRules.Parsed.NotModified -> Fetch.NotModified
-                BusymateOpenerRules.Parsed.None -> Fetch.None
+                is BusymateOpenerRules.Parsed.Opener -> Fetch.Got(parsed.value, connection.getHeaderField("ETag")?.takeIf { it.length <= 256 && it.none(Char::isISOControl) }, headersCacheable && cacheable(null, text))
+                BusymateOpenerRules.Parsed.NotModified -> if (headersCacheable) Fetch.NotModified else Fetch.UncachedNone
+                BusymateOpenerRules.Parsed.None -> if (headersCacheable) Fetch.None else Fetch.UncachedNone
             }
         } catch (_: Exception) {
             Fetch.None
         } finally {
             connection?.disconnect()
         }
+    }
+
+    internal fun cacheable(cacheControl: String?, body: String?): Boolean {
+        val directives = cacheControl.orEmpty().lowercase().split(',').map { it.trim().substringBefore('=').trim() }
+        if ("private" in directives || "no-store" in directives) return false
+        return try { body == null || !org.json.JSONObject(body).optBoolean("private", false) } catch (_: Exception) { false }
     }
 
     /** Fire and forget: one attempt, no retry; the answer (204) is not read. Blocking; call off the main thread. */
