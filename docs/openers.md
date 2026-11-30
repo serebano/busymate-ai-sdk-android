@@ -30,12 +30,12 @@ Set up `init` and `attach` as in [follow-ups](follow-ups.md); openers use the sa
 
 ## Screens
 
-`setScreen` takes a key you choose ("Plans", "Checkout", "Order/123"). It is trimmed and must be at most 120 characters of letters, digits and ` _ . / : -`; anything else counts as "" (no opener). Calling it with the same key does nothing. A new key cancels the pending request or timer of the old screen and hides an opener that was showing there. Pass "" when no opener should show. Name the key in the Console exactly as you pass it.
+`setScreen` takes a key you choose ("Plans", "Checkout", "Order/123"). It is trimmed and must be at most 120 characters of letters, digits and ` _ . / : -`; anything else counts as "" (no opener). Calling it with the same key does nothing. A new key cancels the pending request or timer of the old screen and hides an opener that was showing there. Pass "" when no opener should show. Target `screen:Plans` in Console for `setScreen("Plans")`; paths such as `/pricing` remain unchanged.
 
 ## What the SDK does
 
 1. `GET <chat origin>/api/openers/v1?a=<assistant>&p=<screen>&l=<locale>&r=<0|1 returning>&s=android[&v=<visitor token>]` with `X-Busymate-SDK` and `If-None-Match`. No cookies, redirects are not followed, 8 s timeout. `204` means no opener for this screen; `304` keeps the cached one; anything else, a malformed body, or more than 8 KB means no opener. Nothing is logged.
-2. Answers are cached in memory per screen and locale (with the ETag) and reused for five minutes.
+2. Reusable public answers are cached in memory per screen, locale and visit count (with the ETag), for five minutes and at most 32 entries. Identity changes discard them.
 3. The trigger decides when: `delay` waits that many seconds (0 to 60) on the screen; `scroll` and `exit` have no native signal and show at once.
 4. When the bubbles are drawn: `POST /api/openers/v1/event` with `e = shown`. A tap on a bubble sends `tapped`, a quick reply `tapped` with its reply index, the dismiss control `dismissed`; each once per opener, with the `variant_id` the server chose. Text/plain, fire and forget, no retry.
 5. Badge: while an opener shows, the launcher badge shows the larger of the unread count and the number of bubbles. After a dismiss the bubbles go and the badge stays until the chat opens.
@@ -77,3 +77,11 @@ Quick replies send a `tapped` event with the reply index. The server records `re
 Use `BusymateConfig(..., openersTesting = true)` to preview a workspace in Testing mode.
 
 Screen transitions include `n`, the number of visits to that screen for this assistant. Repeating the current screen key or refreshing unread does not add a visit; call `setScreen` when navigation changes (including clearing it when leaving a screen). Web counts last for the tab session; native apps persist counts locally. This enables Console rules such as showing on the second visit.
+
+## Private answers and sound
+
+`private: true` and HTTP `private` / `no-store` answers are never kept in the reusable opener cache. Opener message text is never persisted to device/browser storage. Visitor-token changes and sign-out cancel pending text and clear displayed openers, reusable answers and pending seed metadata. Call `Busymate.reset()` when your app signs the user out or changes accounts.
+
+Sound is off by default and enabled only by the Console `sound` setting. The SDK uses the system key-click effect only in normal ringer mode with system sound effects enabled. No new permission is requested.
+
+The native opener stack is bounded to 65% of screen height; the web stack stays inside the available viewport. Longer stacks scroll so all four quick-reply controls remain reachable. Messages support up to 300 characters and replies up to 60.

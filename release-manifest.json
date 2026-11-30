@@ -24,13 +24,13 @@
     "sdk/src/main/java/ai/busymate/followups/view/BusymateLauncherButton.kt": "a339168efac7f0a0b0b36e652194486a173d4d89dbd21a7788fdc98a684f9ee4",
     "sdk/src/main/java/ai/busymate/followups/view/BusymateTeaserBubble.kt": "909ca4087207745ef76cf89174fb63f9eb334388aa27bd7189933e7d16f601cf",
     "sdk-compose/src/main/java/ai/busymate/compose/BusymateFollowUps.kt": "1a383e2f124fcad1a40cabd2eee28ba72319453ce31a12ea7c1b3cd3f54b19f6",
-    "sdk/src/main/java/ai/busymate/followups/BusymateOpener.kt": "1579cf67e8c3fb8483e923b1b7ba98aa3de6e982f66fb952a48b4069a1979831",
+    "sdk/src/main/java/ai/busymate/followups/BusymateOpener.kt": "61a45209283aee86841c4f851c2833c04b4c87c3014715cd118ff77746facb67",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerClient.kt": "a54c368a782ac6807f10ade86611bff9d8df79a7f80ef2111984796fee1c9f16",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerEngine.kt": "c5348e8f7ea45f179d79773f99442c2339610c755fb80dd6caa6d6ffdb512455",
-    "sdk/src/main/java/ai/busymate/followups/BusymateOpenerRules.kt": "3bc4694cc74b8b119c5ee65ed8312a9e4696f8a2fb4509d8c9a728aafecf6c6e",
+    "sdk/src/main/java/ai/busymate/followups/BusymateOpenerRules.kt": "efc057b1f46cadf77422557cb3b31fcda174ed252752ed38efc83a7c149e99f0",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerRuntime.kt": "7a9559f41cc9a9848477f0c4247431ce560fbb4072a644c49a164f019ae46660",
-    "sdk/src/main/java/ai/busymate/followups/view/BusymateOpenerLauncher.kt": "31363d5d7b26604095aa93f45e5d00849f141c44799447283e00ab29355157e5",
-    "sdk-compose/src/main/java/ai/busymate/compose/BusymateOpenerLauncher.kt": "c9e56d7f1651f33600b6e2ecc1fefca54bb5f47138d74c9652923469f36143c0"
+    "sdk/src/main/java/ai/busymate/followups/view/BusymateOpenerLauncher.kt": "51df08282754f2a1f86c6159e57c798b6b9d13f91952c98e7c7dd353c91b3ff8",
+    "sdk-compose/src/main/java/ai/busymate/compose/BusymateOpenerLauncher.kt": "f8292c4fd18a022586d4a3bbc74f763d25bba5261d17e315552926b7b21255a3"
   },
   "adapterAssets": [
     "sdk/src/main/java/ai/busymate/BusymateMicrophone.kt",
