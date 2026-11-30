@@ -166,7 +166,7 @@ object Busymate {
         onMain {
             val before = session
             if (before == null || before.config.assistant != config.assistant || before.origins != origins || before.apiOrigin != apiOrigin ||
-                before.config.openers != config.openers || !sameCaps(before.config.openerCaps, config.openerCaps)) {
+                before.config.openers != config.openers || before.config.openersTesting != config.openersTesting || !sameCaps(before.config.openerCaps, config.openerCaps)) {
                 before?.openers?.engine?.reset()
                 session = next
                 BusymateLaunch.seed = if (next.openers != null) ({ takeSeed() }) else null
@@ -276,6 +276,9 @@ object Busymate {
     @JvmStatic
     fun openChat() = onMain {
         val current = session ?: return@onMain
+        current.openers?.engine?.tap(null)?.let { seed ->
+            synchronized(seedLock) { pendingSeed = seed; seedExpires = SystemClock.elapsedRealtime() + SEED_WINDOW_MS }
+        }
         openUntil = SystemClock.elapsedRealtime() + OPEN_WINDOW_MS
         openRequest += 1
         current.openers?.engine?.onChatOpened()

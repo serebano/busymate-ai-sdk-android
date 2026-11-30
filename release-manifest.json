@@ -14,7 +14,7 @@
     "sdk/src/main/java/ai/busymate/BusymateBridge.kt": "cccf0798a509355ff525e18356f63ea2e9fb5f93a8fd78c15fc230c452a711ef",
     "sdk/src/main/java/ai/busymate/BusymateFiles.kt": "24a54e38b93a2597974412c9c719152efc507a5890ff1878e2137adbc69171ed",
     "sdk/src/main/java/ai/busymate/BusymateLaunch.kt": "8226865df7e19c3aa72588babea46d5dfab974a9d61eb83c08536f3efe9376f2",
-    "sdk/src/main/java/ai/busymate/followups/Busymate.kt": "efedb0f1847d4670cfc931749df8bce39117d4f7ccac3c5fef8070d43b286ea7",
+    "sdk/src/main/java/ai/busymate/followups/Busymate.kt": "8e27e07119af6329374e9fc2df80357270b02fb9c2a22dc56a86f816cce6b7af",
     "sdk/src/main/java/ai/busymate/followups/BusymateMessages.kt": "ef507264c6c43fa5f3038b88e4f1f3c8e29a2470ce27913ad4b9ce4c794f5dd7",
     "sdk/src/main/java/ai/busymate/followups/BusymateTokenStore.kt": "f238fec0c4db65e315ab101116168bdefc7c0fbcd95883a7f9b33eb7a818d8e4",
     "sdk/src/main/java/ai/busymate/followups/BusymateUnread.kt": "38d4bd93f5a37622935a731d2ec895752dc63505ac56e5942abf6e76aaca5531",
