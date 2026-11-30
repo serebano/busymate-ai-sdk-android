@@ -29,6 +29,12 @@ class BusymateOpenerRulesTest {
         assertEquals("", BusymateOpenerRules.normaliseScreen("a".repeat(121)))
     }
 
+    @Test fun acceptsThreeMaximumMessagesAndFourReplies() {
+        val answer = opener(body(messages = org.json.JSONArray(List(3) { "x".repeat(300) }).toString(), replies = org.json.JSONArray(List(4) { "r".repeat(60) }).toString()))
+        assertEquals(3, answer.messages.size)
+        assertEquals(4, answer.quickReplies.size)
+    }
+
     @Test fun validBodyBecomesAnOpener() {
         val o = opener()
         assertEquals("op_1", o.id); assertEquals("r1", o.render); assertEquals("v-a", o.variantId)
@@ -54,7 +60,7 @@ class BusymateOpenerRulesTest {
             "", "not json", "[]", "{}",
             body(id = "bad id"), body(id = ""), body(id = "a".repeat(65)), body(render = "x/y"), body(variant = "no way"),
             body(messages = "[]"), body(messages = """["",""]"""), body(messages = """["a","b","c","d"]"""),
-            body(messages = """["${"a".repeat(281)}"]"""), body(messages = "[1]"), body(messages = "\"x\""),
+            body(messages = """["${"a".repeat(301)}"]"""), body(messages = "[1]"), body(messages = "\"x\""),
             body(replies = """["a","b","c","d","e"]"""), body(replies = """["${"a".repeat(61)}"]"""),
             body(trigger = """{"kind":"hover","value":1}"""), body(trigger = """{"kind":"delay"}"""), body(trigger = "null"),
         )

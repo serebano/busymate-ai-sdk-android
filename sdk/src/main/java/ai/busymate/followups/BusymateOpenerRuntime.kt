@@ -41,7 +41,7 @@ internal class BusymateOpenerRuntime(
         io.execute {
             val visitor = visitor()
             val result = BusymateOpenerClient.fetch(apiOrigin, assistant, screen, locale, visitor != null, visitor, etag, BusymateLaunch.SDK_VERSION, testing, count)
-            main.post { done(result) }
+            if (visitor == visitor()) main.post { done(result) }
         }
     }
 

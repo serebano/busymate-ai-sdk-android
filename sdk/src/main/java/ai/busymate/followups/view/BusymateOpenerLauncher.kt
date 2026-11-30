@@ -8,6 +8,7 @@ import ai.busymate.sdk.R
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
@@ -18,6 +19,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.ScrollView
 import androidx.core.view.ViewCompat
 
 /**
@@ -40,6 +42,19 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyleAttr) {
     private val teaserBubble = BusymateTeaserBubble(context)
     private val stack = LinearLayout(context)
+    private val scroll = object : ScrollView(context) {
+        override fun dispatchDraw(canvas: Canvas) {
+            val saved = canvas.save()
+            canvas.clipRect(scrollX, scrollY, scrollX + width, scrollY + height)
+            super.dispatchDraw(canvas)
+            canvas.restoreToCount(saved)
+        }
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val cap = (resources.displayMetrics.heightPixels * 0.65f).toInt()
+            val available = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) cap else minOf(cap, MeasureSpec.getSize(heightMeasureSpec))
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST))
+        }
+    }
     private val button = BusymateLauncherButton(context)
     private var opener: BusymateOpener? = null
     private var teaserShowing = false
@@ -60,12 +75,13 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
         clipToPadding = false
         stack.orientation = VERTICAL
         stack.gravity = Gravity.END
-        stack.visibility = View.GONE
+        scroll.visibility = View.GONE
         ViewCompat.setAccessibilityLiveRegion(stack, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
         teaserBubble.setOnClickListener { onOpenChat?.invoke() }
         button.setOnClickListener { onOpenChat?.invoke() }
         addView(teaserBubble, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END; bottomMargin = dp(8f) })
-        addView(stack, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END; bottomMargin = dp(8f) })
+        scroll.addView(stack)
+        addView(scroll, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END; bottomMargin = dp(8f) })
         addView(button, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END })
     }
 
@@ -89,8 +105,9 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
         if (show == drawn) return
         drawn = show
         stack.removeAllViews()
-        if (show == null) { stack.visibility = View.GONE; return }
-        stack.visibility = View.VISIBLE
+        if (show == null) { scroll.visibility = View.GONE; return }
+        scroll.visibility = View.VISIBLE
+        scroll.scrollTo(0, 0)
         val moving = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
         var index = 0
         fun add(view: View) {

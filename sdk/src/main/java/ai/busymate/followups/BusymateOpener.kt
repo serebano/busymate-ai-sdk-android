@@ -15,7 +15,7 @@ data class BusymateOpenerTrigger(val kind: String, val value: Int)
  * @property id the opener's id.
  * @property render which rendering of it the server picked; it travels with every event.
  * @property variantId the experiment variant the server picked, or null.
- * @property messages 1 to 3 bubbles, each at most 280 characters.
+ * @property messages 1 to 3 bubbles, each at most 300 characters.
  * @property quickReplies 0 to 4 replies, each at most 60 characters.
  * @property trigger when the server wants it shown.
  * @property screen the screen key it was fetched for ([Busymate.setScreen]).

@@ -60,6 +60,17 @@ class BusymateOpenerClientTest {
         assertNull(headers["cookie"])
     }
 
+    @Test fun privateAnswersAreNeverReusable() {
+        for (header in listOf("private, max-age=300", "public, no-store")) {
+            handler = { respond(it, 200, valid, "Cache-Control" to header, "ETag" to "personal") }
+            assertTrue(!(fetch() as Fetch.Got).cacheable)
+        }
+        handler = { respond(it, 200, JSONObject(valid).put("private", true).toString(), "ETag" to "personal") }
+        assertTrue(!(fetch() as Fetch.Got).cacheable)
+        handler = { it.responseHeaders.add("Cache-Control", "private, no-store"); it.sendResponseHeaders(304, -1) }
+        assertEquals(Fetch.UncachedNone, fetch("personal"))
+    }
+
     @Test fun noEtagHeaderIsSentWithoutOne() {
         handler = { respond(it, 200, valid) }
         val got = fetch() as Fetch.Got

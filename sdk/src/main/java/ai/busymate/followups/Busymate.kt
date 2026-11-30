@@ -300,7 +300,8 @@ object Busymate {
         current.state.update(BusymateUnread.NONE)
         remember(current)
         publish(current)
-        current.openers?.engine?.let { engine -> val screen = engine.currentScreen; engine.reset(); engine.setScreen(screen) }
+        current.openers?.engine?.reset()
+        synchronized(seedLock) { pendingSeed = null; seedExpires = 0L }
         io.execute { try { current.tokens.clear(current.config.assistant) } catch (_: Exception) { } }
     }
 
@@ -432,6 +433,8 @@ object Busymate {
             is BusymateMessage.Unread -> apply(current, message.value)
             is BusymateMessage.Identity -> {
                 val token = message.token
+                current.openers?.engine?.reset()
+                synchronized(seedLock) { pendingSeed = null; seedExpires = 0L }
                 io.execute { try { current.tokens.save(current.config.assistant, token) } catch (_: Exception) { } }
             }
         }

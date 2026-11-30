@@ -10,6 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
@@ -65,14 +68,11 @@ fun BusymateOpenerLauncher(
     opener: BusymateOpener? = Busymate.openers.collectAsState().value,
     teaser: BusymateUnread? = Busymate.teaser.collectAsState().value,
 ) {
-    // Keeps the last opener on screen while it animates away.
-    var last by remember { mutableStateOf(opener) }
-    if (opener != null) last = opener
     Column(modifier = modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BusymateTeaserBubble(onClick = onOpenChat, teaser = teaser)
         val shown = opener != null && (teaser == null || !opener.followupsWin) && (!opener.smallScreenBadgeOnly || LocalConfiguration.current.screenWidthDp >= 600)
         AnimatedVisibility(visible = shown, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
-            last?.let { OpenerStack(it, onOpenChat) }
+            opener?.let { OpenerStack(it, onOpenChat) }
         }
         BusymateLauncherButton(onClick = onOpenChat)
     }
@@ -80,10 +80,11 @@ fun BusymateOpenerLauncher(
 
 @Composable
 private fun OpenerStack(opener: BusymateOpener, onOpenChat: () -> Unit) {
+    val scroll = remember(opener.id) { ScrollState(0) }
     Column(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.65f).dp).verticalScroll(scroll).semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         IconButton(onClick = { Busymate.dismissOpener() }) {
             Icon(
@@ -109,7 +110,7 @@ private fun OpenerStack(opener: BusymateOpener, onOpenChat: () -> Unit) {
         }
         opener.quickReplies.forEachIndexed { index, reply ->
             Staggered(opener.id, opener.messages.size + index) {
-                SuggestionChip(onClick = { Busymate.openOpener(index); onOpenChat() }, label = { Text(reply, maxLines = 2) })
+                SuggestionChip(onClick = { Busymate.openOpener(index); onOpenChat() }, modifier = Modifier.widthIn(max = 320.dp), label = { Text(reply) })
             }
         }
     }

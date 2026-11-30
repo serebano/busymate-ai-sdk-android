@@ -87,3 +87,5 @@ Distribution 1.2.0 differs from identity wire 2/build 2.0.0, microphone wire 1/a
 ## Release process
 
 Every release attaches each `adapterAssets` file from [release-manifest.json](release-manifest.json) under its basename, plus a `SHA256SUMS` covering every attached asset. `scripts/verify-release.py` checks the pinned adapter hashes.
+
+Openers integration details: [screen targeting, Testing previews, caps, sound and private-answer handling](docs/openers.md). Use `setScreen("Plans")` for Console target `screen:Plans`; clear the screen when leaving it.

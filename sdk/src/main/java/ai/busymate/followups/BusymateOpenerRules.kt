@@ -8,7 +8,7 @@ internal object BusymateOpenerRules {
     const val MAX_BODY = 8 * 1024
     const val MAX_MESSAGES = 3
     const val MAX_REPLIES = 4
-    const val MAX_MESSAGE = 280
+    const val MAX_MESSAGE = 300
     const val MAX_REPLY = 60
     const val MAX_SCREEN = 120
     const val MAX_TRIGGER_SECONDS = 60
