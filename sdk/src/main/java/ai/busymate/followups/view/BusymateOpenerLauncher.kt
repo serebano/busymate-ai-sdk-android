@@ -33,7 +33,7 @@ import androidx.core.view.ViewCompat
  * A tap on a bubble or a reply records the event and then calls [onOpenChat]; load the chat through
  * `BusymateLaunch.chatUrl(...)` there so it starts from what the person tapped. The x dismisses the
  * bubbles and keeps the badge until the chat opens. With "Remove animations" on, everything appears at
- * once. Without `BusymateConfig(openers = true)` it is just the button and the follow-up bubble.
+ * once. With `BusymateConfig(openers = false)` it is just the button and the follow-up bubble.
  */
 class BusymateOpenerLauncher @JvmOverloads constructor(
     context: Context,

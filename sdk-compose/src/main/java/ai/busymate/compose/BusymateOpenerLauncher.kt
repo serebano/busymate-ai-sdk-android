@@ -56,7 +56,7 @@ import ai.busymate.sdk.R as SdkR
  * `BusymateLaunch.chatUrl(...)` there so it starts from what the person tapped. The x dismisses the
  * bubbles and keeps the badge until the chat opens. With "Remove animations" on, everything appears at
  * once. Colours and shapes come from your [MaterialTheme]; text scales with the system font size.
- * Without `BusymateConfig(openers = true)` it is just the chat button and the follow-up bubble.
+ * With `BusymateConfig(openers = false)` it is just the chat button and the follow-up bubble.
  *
  * @param opener the opener to draw; by default collected from [Busymate.openers].
  * @param teaser the follow-up bubble to draw; by default collected from [Busymate.teaser].
