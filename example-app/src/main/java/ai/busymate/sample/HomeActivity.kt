@@ -63,8 +63,8 @@ class SampleApp : Application() {
     }
 }
 
-// openers = true: this example opts in to proactive openers (off by default; turn on once Openers is on in the Console).
-fun DemoSettings.busymateConfig() = BusymateConfig(assistant = assistant, chatUrl = chatUrl, origins = origins(), openers = true, openersTesting = openersTesting)
+// Proactive openers are on by default; pass `openers = false` to opt out.
+fun DemoSettings.busymateConfig() = BusymateConfig(assistant = assistant, chatUrl = chatUrl, origins = origins(), openersTesting = openersTesting)
 
 /**
  * Stands for YOUR app's main screen: the chat WebView is closed here. The chat button carries the

@@ -86,8 +86,9 @@ class BusymateOpenerEngineTest {
         assertTrue(w.fetches.isEmpty()); assertTrue(w.timers.isEmpty()); assertTrue(w.published.isEmpty()); assertTrue(w.events.isEmpty())
     }
 
-    @Test fun defaultConfigurationIsOff() {
-        assertFalse(BusymateConfig("acme").openers)
+    @Test fun defaultConfigurationIsOn() {
+        assertTrue(BusymateConfig("acme").openers)
+        assertFalse(BusymateConfig("acme", openers = false).openers)
         assertEquals(1, BusymateConfig("acme").openerCaps.perVisit)
         assertEquals(3, BusymateConfig("acme").openerCaps.perWeek)
         assertEquals(7, BusymateConfig("acme").openerCaps.quietDaysAfterDismiss)

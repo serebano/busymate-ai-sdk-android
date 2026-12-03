@@ -79,7 +79,7 @@ object Busymate {
 
     private class Session(val context: Context, val config: BusymateConfig, val origins: Set<String>, val apiOrigin: String) {
         val tokens: BusymateTokenStore by lazy { BusymateTokenStore.create(context) }
-        /** Null unless `config.openers`: with openers off nothing of that feature exists. */
+        /** Null when `config.openers` is false: with openers off nothing of that feature exists. */
         val openers: BusymateOpenerRuntime? = if (config.openers) BusymateOpenerRuntime(
             context, config.assistant, apiOrigin, lazy { tokens }, main, io,
             followUpActive = { state.unread.count > 0 || state.teaser != null },
@@ -336,7 +336,7 @@ object Busymate {
      * and ` _ . / : -` (anything else counts as ""). The same key twice does nothing; a new key
      * cancels a pending request and hides an opener that was showing for the old screen.
      *
-     * Does nothing unless [BusymateConfig.openers] is true: no request, no timer, no state.
+     * Does nothing when [BusymateConfig.openers] is false (opt-out): no request, no timer, no state.
      */
     @JvmStatic
     fun setScreen(key: String?) = onMain {

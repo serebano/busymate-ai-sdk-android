@@ -3,7 +3,7 @@ package ai.busymate
 /**
  * Which opener shows when, as one small state machine on the main thread (no Android types).
  *
- * Off by default: the host creates it only when `BusymateConfig.openers` is true. It never touches the
+ * On by default: the host creates it unless `BusymateConfig.openers` is false (opt-out). It never touches the
  * network or a timer by itself; every effect goes through [Env], which the tests replace.
  */
 internal class BusymateOpenerEngine(private val env: Env, private val caps: BusymateOpenerCaps) {
