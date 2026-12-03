@@ -126,7 +126,7 @@ fun BusymateTeaserBubble(
     onDismiss: () -> Unit = { Busymate.dismissTeaser() },
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    shape: Shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp),
+    shape: Shape = BubbleShape,
 ) {
     // Keeps the last message on screen while the bubble animates away.
     var last by remember { mutableStateOf(teaser) }
@@ -189,6 +189,13 @@ fun BusymateTeaserBubble(
  * dark surface, where a shadow does not show, it is lighter (20%).
  */
 internal val BubbleElevation = 6.dp
+
+/**
+ * Their shape: every corner round, like the website widget's bubbles. Until 1.2.1 the corner next to the chat button
+ * was a 6 dp "tail"; on a bubble as wide as the column, flush with the quick replies' edge, it read as a bubble cut
+ * off by its container.
+ */
+internal val BubbleShape: Shape = RoundedCornerShape(20.dp)
 
 @Composable
 internal fun bubbleEdge(): BorderStroke {

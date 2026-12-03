@@ -124,11 +124,6 @@ class BusymateTeaserBubble @JvmOverloads constructor(
         super.onMeasure(capped, heightMeasureSpec)
     }
 
-    override fun onRtlPropertiesChanged(layoutDirection: Int) {
-        super.onRtlPropertiesChanged(layoutDirection)
-        paint()
-    }
-
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (!isInEditMode) Busymate.addOnTeaserListener(listener)
@@ -141,12 +136,7 @@ class BusymateTeaserBubble @JvmOverloads constructor(
     }
 
     private fun paint() {
-        val large = dp(20f).toFloat()
-        val small = dp(6f).toFloat()
-        val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
-        // A message bubble: the corner that points at the chat button (bottom end) is tighter.
-        val radii = floatArrayOf(large, large, large, large, if (rtl) large else small, if (rtl) large else small, if (rtl) small else large, if (rtl) small else large)
-        val shape = GradientDrawable().apply { cornerRadii = radii; setColor(this@BusymateTeaserBubble.colors.surface); setStroke(dp(1f), this@BusymateTeaserBubble.colors.bubbleEdge) }
+        val shape = GradientDrawable().apply { cornerRadius = dp(BusymateColors.BUBBLE_CORNER_DP).toFloat(); setColor(this@BusymateTeaserBubble.colors.surface); setStroke(dp(1f), this@BusymateTeaserBubble.colors.bubbleEdge) }
         val pressed = ColorStateList.valueOf((colors.onSurface and 0x00FFFFFF) or 0x1F000000)
         background = RippleDrawable(pressed, shape, null)
         title.setTextColor(colors.accent)

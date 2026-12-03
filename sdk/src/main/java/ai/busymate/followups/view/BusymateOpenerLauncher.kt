@@ -150,11 +150,7 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
         maxWidth = dp(320f)
         setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
         elevation = dp(BusymateColors.BUBBLE_ELEVATION_DP).toFloat()
-        val large = dp(20f).toFloat()
-        val small = dp(6f).toFloat()
-        val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val radii = floatArrayOf(large, large, large, large, if (rtl) large else small, if (rtl) large else small, if (rtl) small else large, if (rtl) small else large)
-        val shape = GradientDrawable().apply { cornerRadii = radii; setColor(palette.surface); setStroke(dp(1f), palette.bubbleEdge) }
+        val shape = GradientDrawable().apply { cornerRadius = dp(BusymateColors.BUBBLE_CORNER_DP).toFloat(); setColor(palette.surface); setStroke(dp(1f), palette.bubbleEdge) }
         background = RippleDrawable(ColorStateList.valueOf((palette.onSurface and 0x00FFFFFF) or 0x1F000000), shape, null)
         outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
         isClickable = true

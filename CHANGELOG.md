@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- **Every corner of a bubble is round** (serebano/busymate-ai-src#7676). The follow-up bubble and the opener bubbles (Compose and Views) drew the corner next to the chat button as a 6 dp "tail". On an opener as wide as the column (320 dp), flush with the quick replies' edge, that square-looking corner read as a bubble cut off by its container (seen on a 360 dp phone). All four corners are now 20 dp, like the website widget's bubbles. Width, alignment with the quick replies, elevation and edge are unchanged. No API or wire change. A custom `shape` passed to the Compose `BusymateTeaserBubble` is kept.
+
 ## 1.2.1
 
 - **Openers are on by default** (`openers = false` opts out), like follow-ups and the other SDKs (owner 2026-12-02, busymate-ai-src#7676). 1.2.0 shipped them off by default; that release stays immutable.
