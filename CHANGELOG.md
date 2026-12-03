@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- **Bubbles read on any screen background** (serebano/busymate-ai-src#7676). The follow-up bubble, the opener bubbles and the quick replies (Compose and Views) wear one elevation: Material level 3 (6 dp, was 3 dp) and a 1 dp hairline edge (`onSurface` at 13%, the website widget's edge; 20% on a dark surface, where a shadow does not show). The Compose quick replies are now filled, raised chips (`surfaceContainerHigh`): the outlined ones had no surface and were lost on a photo or a busy screen; the View quick replies get the same elevation. The opener's scroll box no longer cuts the last shadow. No layout change, no asset, no API or wire change.
+
 ## 1.2.0
 
 - Private opener responses bypass reusable caches; account changes cancel pending personal text and clear opener state before another visitor can see it.

@@ -1,5 +1,7 @@
 package ai.busymate.compose
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.BorderStroke
 import ai.busymate.Busymate
 import ai.busymate.BusymateUnread
 import androidx.compose.animation.AnimatedVisibility
@@ -147,7 +149,8 @@ fun BusymateTeaserBubble(
             color = containerColor,
             contentColor = contentColor,
             tonalElevation = 0.dp,
-            shadowElevation = 3.dp,
+            shadowElevation = BubbleElevation,
+            border = bubbleEdge(),
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f, fill = false).padding(start = 16.dp, top = 12.dp, bottom = 12.dp)) {
@@ -177,4 +180,18 @@ fun BusymateTeaserBubble(
             }
         }
     }
+}
+
+/**
+ * The one elevation of everything that floats over your screen above the chat button (the follow-up bubble, the
+ * opener bubbles, the quick replies): Material elevation level 3 (6 dp, the level of a floating button) and a hairline
+ * edge, so a bubble reads on a white, grey, photo or dark screen. The edge is the website widget's (1 px at 13%); on a
+ * dark surface, where a shadow does not show, it is lighter (20%).
+ */
+internal val BubbleElevation = 6.dp
+
+@Composable
+internal fun bubbleEdge(): BorderStroke {
+    val scheme = MaterialTheme.colorScheme
+    return BorderStroke(1.dp, scheme.onSurface.copy(alpha = if (scheme.surface.luminance() < 0.5f) 0.2f else 0.13f))
 }
