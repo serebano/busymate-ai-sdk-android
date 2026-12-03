@@ -16,7 +16,7 @@ import android.content.Context
  */
 object BusymateLaunch {
     /** The SDK release (`release-manifest.json` `version`; `scripts/verify-release.py` refuses a mismatch). */
-    const val SDK_VERSION = "1.2.1"
+    const val SDK_VERSION = "1.2.2"
 
     private val versionPattern = Regex("^[0-9A-Za-z.+-]{1,32}$")
     private val appIdPattern = Regex("^[A-Za-z][A-Za-z0-9._-]{1,127}$")

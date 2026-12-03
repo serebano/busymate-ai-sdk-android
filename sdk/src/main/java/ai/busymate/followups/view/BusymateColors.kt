@@ -46,6 +46,12 @@ class BusymateColors(
         /** Their elevation: Material level 3 (6 dp, the level of a floating button). */
         internal const val BUBBLE_ELEVATION_DP = 6f
 
+        /**
+         * Their corners: every one round, like the website widget's bubbles. Until 1.2.1 the corner next to the chat
+         * button was a 6 dp "tail"; on a bubble as wide as the column it read as a bubble cut off by its container.
+         */
+        internal const val BUBBLE_CORNER_DP = 20f
+
         @JvmStatic
         fun from(context: Context): BusymateColors {
             val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES

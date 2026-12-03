@@ -1,6 +1,6 @@
 {
   "sdk": "Busymate AI android",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "identityWire": {
     "legacy": 1,
     "v2": 2,
@@ -13,24 +13,24 @@
     "sdk/src/main/java/ai/busymate/BusymateMicrophone.kt": "d123aac94f3840002d094ccb9fdee2b09e824313803ca1064fee6dd3a31c8fd5",
     "sdk/src/main/java/ai/busymate/BusymateBridge.kt": "cccf0798a509355ff525e18356f63ea2e9fb5f93a8fd78c15fc230c452a711ef",
     "sdk/src/main/java/ai/busymate/BusymateFiles.kt": "24a54e38b93a2597974412c9c719152efc507a5890ff1878e2137adbc69171ed",
-    "sdk/src/main/java/ai/busymate/BusymateLaunch.kt": "1594efdce938d708439d48fcbd0d7ea05f929a36c21ae21e285821f546db3cb3",
+    "sdk/src/main/java/ai/busymate/BusymateLaunch.kt": "b4f40d9a87e6760de1d9989d6da17b27bf3bc640037c7aa1cbe073bcdc766adf",
     "sdk/src/main/java/ai/busymate/followups/Busymate.kt": "c9d2aef299b9898ae4165a69cf0476f13d3c033d3e62f34a50b22ddc023265c8",
     "sdk/src/main/java/ai/busymate/followups/BusymateMessages.kt": "ef507264c6c43fa5f3038b88e4f1f3c8e29a2470ce27913ad4b9ce4c794f5dd7",
     "sdk/src/main/java/ai/busymate/followups/BusymateTokenStore.kt": "f238fec0c4db65e315ab101116168bdefc7c0fbcd95883a7f9b33eb7a818d8e4",
     "sdk/src/main/java/ai/busymate/followups/BusymateUnread.kt": "894715ca825342599c3379c1c13165903832218f2927787903cdc13f47d5ac1f",
     "sdk/src/main/java/ai/busymate/followups/BusymateUnreadClient.kt": "8d9f227b3256029c970115797579c3f4007637c76006e8464aee5f960e8838b6",
     "sdk/src/main/java/ai/busymate/followups/BusymateUnreadState.kt": "9f316fef1b09d511943ab40548a81bacc5e52ef61de5de528933f3c91b28d694",
-    "sdk/src/main/java/ai/busymate/followups/view/BusymateColors.kt": "0b7bc4fde0a5b15d445d87809aefbb0919bfae4ecb91a1bd747a819e6078271b",
+    "sdk/src/main/java/ai/busymate/followups/view/BusymateColors.kt": "9c5e7cc6875b4f97e20662687324379d0ee13a74a100393c7a386f41f4044e8b",
     "sdk/src/main/java/ai/busymate/followups/view/BusymateLauncherButton.kt": "a339168efac7f0a0b0b36e652194486a173d4d89dbd21a7788fdc98a684f9ee4",
-    "sdk/src/main/java/ai/busymate/followups/view/BusymateTeaserBubble.kt": "9648fe499e737555607dd337a75b3af24a8b9636232b50fe04a5c26f011b6445",
-    "sdk-compose/src/main/java/ai/busymate/compose/BusymateFollowUps.kt": "afc135385a47cf76e029d65f86ecc8b2419f9518089987482f847f2d43dc7618",
+    "sdk/src/main/java/ai/busymate/followups/view/BusymateTeaserBubble.kt": "cb6c49883532f61b21dd5b223c63badb2a60dbf5aad116577ddfae7178b17aff",
+    "sdk-compose/src/main/java/ai/busymate/compose/BusymateFollowUps.kt": "4ce19961148ebe712745b8b82c7d4b0421d6becdd6777ef6c6ccef674ecfba0f",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpener.kt": "61a45209283aee86841c4f851c2833c04b4c87c3014715cd118ff77746facb67",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerClient.kt": "a54c368a782ac6807f10ade86611bff9d8df79a7f80ef2111984796fee1c9f16",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerEngine.kt": "9e44f2f4b854921761d8f66fe3526cfd254b7aa5c2be801137fdc8d2cd394216",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerRules.kt": "efc057b1f46cadf77422557cb3b31fcda174ed252752ed38efc83a7c149e99f0",
     "sdk/src/main/java/ai/busymate/followups/BusymateOpenerRuntime.kt": "7a9559f41cc9a9848477f0c4247431ce560fbb4072a644c49a164f019ae46660",
-    "sdk/src/main/java/ai/busymate/followups/view/BusymateOpenerLauncher.kt": "05a7e3515a1d62dffee539f8be45a4b684f8c1e42f5e0b070868421c477e487b",
-    "sdk-compose/src/main/java/ai/busymate/compose/BusymateOpenerLauncher.kt": "6a0dfcb3c1e4c0cc41b8df328b36b3db7821fa5f03bdf23b46dd9dc344935384"
+    "sdk/src/main/java/ai/busymate/followups/view/BusymateOpenerLauncher.kt": "7ab9060e0d9df6cf4b3553057361276cf0d34712baa6cb1cf9bdd83afb6a1094",
+    "sdk-compose/src/main/java/ai/busymate/compose/BusymateOpenerLauncher.kt": "bb33d51d1a18a4869710a8ea1ead39eea3db90926209f1169d11644bc1f7c265"
   },
   "adapterAssets": [
     "sdk/src/main/java/ai/busymate/BusymateMicrophone.kt",
