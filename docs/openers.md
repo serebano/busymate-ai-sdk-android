@@ -6,12 +6,12 @@ A proactive opener is a short message (one to three bubbles) with up to four qui
 
 - **You get:** bubbles, quick replies, a badge and a dismiss control above your chat button, only on screens that have an opener, and only as often as the caps allow (one per launch, three a week, none for seven days after a dismiss).
 - **You do:** switch it on once, and call `Busymate.setScreen(...)` when the visible screen changes.
-- **Off by default.** Without `openers = true` the SDK makes no request, starts no timer and keeps no state for this feature.
+- **On by default.** Every workspace has openers on in its Console; a workspace with no live opener answers 204 (one small request per screen at most, cached for the launch). With `openers = false` the SDK makes no request, starts no timer and keeps no state for this feature.
 - **Follow-ups first:** while an unread follow-up shows, the opener waits (it is not shown and not counted).
 
 ```kotlin
-// Application.onCreate: openers are opt-in (switch it on once Openers is on in the Console)
-Busymate.init(this, BusymateConfig(assistant = "acme", openers = true))
+// Application.onCreate: openers are on by default (openers = false opts out)
+Busymate.init(this, BusymateConfig(assistant = "acme"))
 
 // Whenever the visible screen changes (Compose: LaunchedEffect(screen), Views: onResume)
 Busymate.setScreen("Plans")
@@ -59,7 +59,7 @@ Busymate.addOnOpenerListener(opener -> { /* null hides */ });   // main thread, 
 
 | Member | What it does |
 |---|---|
-| `BusymateConfig(openers, openerCaps)` | Opt in (default false) and set the caps. |
+| `BusymateConfig(openers, openerCaps)` | Openers are on by default; `openers = false` opts out. Sets the caps. |
 | `Busymate.setScreen(key)` | Tells the SDK which screen is showing. |
 | `Busymate.openers` / `addOnOpenerListener` | The opener to show, or null. |
 | `Busymate.openOpener(replyIndex = null)` | Bubble or reply tapped: event, consume, open the chat. |
@@ -67,7 +67,7 @@ Busymate.addOnOpenerListener(opener -> { /* null hides */ });   // main thread, 
 | `Busymate.badge` | `StateFlow<BusymateUnread>`: unread, or the opener's bubble count when larger. |
 | `BusymateOpenerLauncher` (Compose / View) | The ready-made launcher. |
 
-Wording: override `busymate_opener_message`, `busymate_opener_reply` and `busymate_opener_dismiss` in your app's resources. The example app's main screen turns openers on, has Home / Plans / Checkout buttons that call `setScreen`, and uses the launcher in both flavours.
+Wording: override `busymate_opener_message`, `busymate_opener_reply` and `busymate_opener_dismiss` in your app's resources. The example app's main screen has Home / Plans / Checkout buttons that call `setScreen`, and uses the launcher in both flavours.
 
 ## Console settings and test mode
 

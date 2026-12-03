@@ -26,7 +26,7 @@ The [combined Activity example](example-app/src/main/java/ai/busymate/sample/Cha
 6. Make the WebView shrink for the on-screen keyboard — `adjustResize` plus the `ime()` inset on an edge-to-edge window ([keyboard and window insets](docs/configuration.md#keyboard-and-window-insets)); a full-height WebView hides the composer under the keyboard.
 7. Load the chat through `BusymateLaunch.chatUrl(chatUrl, context)` so the workspace sees your SDK version and app id ([launch parameters](docs/configuration.md#launch-parameters)).
 8. Show follow-ups on your own screens: the unread badge and the message bubble ([follow-ups](docs/follow-ups.md)).
-9. Optional: proactive openers, a short message and quick replies the workspace picks for the screen the person is on ([openers](docs/openers.md)). Off by default.
+9. Optional: proactive openers, a short message and quick replies the workspace picks for the screen the person is on ([openers](docs/openers.md)). On by default (`openers = false` opts out).
 
 Install both bridges in `ComponentActivity.onCreate` before `STARTED` and before `loadUrl`. Forward `WebChromeClient.onPermissionRequest` to the microphone adapter. The microphone adapter also installs `BusymateFiles`, which answers `onShowFileChooser` with the system document picker so the chat's attach (+) button works (no new permission); without the microphone adapter call `BusymateFiles.install(activity, webView)` in `onCreate`. User tapping chat microphone/voice triggers OS permission (through the chat event, or through the chat's WebView audio request when the app has not been granted yet); opening chat does not. Denied/revoked/cancelled permission flows are explained in the guide. Supported `WEB_MESSAGE_LISTENER` is required for microphone events; no insecure fallback is provided.
 
@@ -66,7 +66,7 @@ The visitor token is encrypted with an Android Keystore key and never logged. Me
 
 ## Openers: a first message for the screen the person is on
 
-With `BusymateConfig(assistant, openers = true)` the SDK asks the server whether your workspace set an opener for the current screen (`Busymate.setScreen("Plans")`) and, if so, shows one to three message bubbles with quick replies above the chat button. A tap opens the chat seeded with that opener and the tapped reply. Off by default: no request, no timer, no state. Full guide: [docs/openers.md](docs/openers.md).
+With openers on (the default) the SDK asks the server whether your workspace set an opener for the current screen (`Busymate.setScreen("Plans")`) and, if so, shows one to three message bubbles with quick replies above the chat button. A tap opens the chat seeded with that opener and the tapped reply. On by default; with `openers = false` there is no request, no timer, no state. Full guide: [docs/openers.md](docs/openers.md).
 
 ## Download the adapter
 
