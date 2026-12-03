@@ -1,5 +1,7 @@
 package ai.busymate.compose
 
+import androidx.compose.ui.layout.layout
+import androidx.compose.material3.SuggestionChipDefaults
 import ai.busymate.Busymate
 import ai.busymate.BusymateOpener
 import ai.busymate.BusymateUnread
@@ -84,7 +86,18 @@ private fun OpenerStack(opener: BusymateOpener, onOpenChat: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.65f).dp).verticalScroll(scroll).semantics { liveRegion = LiveRegionMode.Polite },
+        // The scroll box cuts what is drawn below it: 8 dp of room inside it for the last shadow, taken back from its
+        // reported height, so nothing moves (the room overlaps the gap above the chat button and takes no taps).
+        modifier = Modifier
+            .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.65f).dp)
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val room = 8.dp.roundToPx().coerceAtMost(placeable.height)
+                layout(placeable.width, placeable.height - room) { placeable.place(0, 0) }
+            }
+            .verticalScroll(scroll)
+            .padding(bottom = 8.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         IconButton(onClick = { Busymate.dismissOpener() }) {
             Icon(
@@ -102,7 +115,8 @@ private fun OpenerStack(opener: BusymateOpener, onOpenChat: () -> Unit) {
                     shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface,
-                    shadowElevation = 3.dp,
+                    shadowElevation = BubbleElevation,
+                    border = bubbleEdge(),
                 ) {
                     Text(message, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -110,7 +124,14 @@ private fun OpenerStack(opener: BusymateOpener, onOpenChat: () -> Unit) {
         }
         opener.quickReplies.forEachIndexed { index, reply ->
             Staggered(opener.id, opener.messages.size + index) {
-                SuggestionChip(onClick = { Busymate.openOpener(index); onOpenChat() }, modifier = Modifier.widthIn(max = 320.dp), label = { Text(reply) })
+                SuggestionChip(
+                    onClick = { Busymate.openOpener(index); onOpenChat() },
+                    modifier = Modifier.widthIn(max = 320.dp),
+                    label = { Text(reply) },
+                    // A filled, raised chip: an outlined one has no surface of its own and is lost on a photo or a busy screen.
+                    colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    elevation = SuggestionChipDefaults.suggestionChipElevation(elevation = BubbleElevation),
+                )
             }
         }
     }

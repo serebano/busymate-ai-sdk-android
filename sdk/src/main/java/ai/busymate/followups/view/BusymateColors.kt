@@ -7,6 +7,7 @@ import android.os.Build
 import android.util.TypedValue
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 
 /**
  * The Material 3 colour roles the View components use.
@@ -33,7 +34,18 @@ class BusymateColors(
     /** Teaser title (`primary`). */
     @ColorInt val accent: Int,
 ) {
+    /**
+     * The hairline edge of everything that floats over your screen above the chat button (the follow-up bubble, the
+     * opener bubbles): [onSurface] at 13% (the website widget's edge), 20% on a dark surface, where a shadow does not show.
+     */
+    @get:ColorInt
+    internal val bubbleEdge: Int
+        get() = (onSurface and 0x00FFFFFF) or ((if (ColorUtils.calculateLuminance(surface) < 0.5) 0x33 else 0x21) shl 24)
+
     companion object {
+        /** Their elevation: Material level 3 (6 dp, the level of a floating button). */
+        internal const val BUBBLE_ELEVATION_DP = 6f
+
         @JvmStatic
         fun from(context: Context): BusymateColors {
             val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES

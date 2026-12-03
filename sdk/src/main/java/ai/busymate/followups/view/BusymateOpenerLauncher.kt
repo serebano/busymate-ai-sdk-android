@@ -75,13 +75,17 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
         clipToPadding = false
         stack.orientation = VERTICAL
         stack.gravity = Gravity.END
+        // Room inside the scroll box for the bubbles' shadows (it cuts what is drawn outside it), taken back by the
+        // margins below, so nothing moves.
+        scroll.clipToPadding = false
+        scroll.setPadding(dp(8f), 0, dp(8f), dp(8f))
         scroll.visibility = View.GONE
         ViewCompat.setAccessibilityLiveRegion(stack, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
         teaserBubble.setOnClickListener { onOpenChat?.invoke() }
         button.setOnClickListener { onOpenChat?.invoke() }
         addView(teaserBubble, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END; bottomMargin = dp(8f) })
         scroll.addView(stack)
-        addView(scroll, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END; bottomMargin = dp(8f) })
+        addView(scroll, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END; leftMargin = -dp(8f); rightMargin = -dp(8f) })
         addView(button, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.END })
     }
 
@@ -145,12 +149,12 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
         setTextColor(palette.onSurface)
         maxWidth = dp(320f)
         setPadding(dp(16f), dp(12f), dp(16f), dp(12f))
-        elevation = dp(3f).toFloat()
+        elevation = dp(BusymateColors.BUBBLE_ELEVATION_DP).toFloat()
         val large = dp(20f).toFloat()
         val small = dp(6f).toFloat()
         val rtl = layoutDirection == View.LAYOUT_DIRECTION_RTL
         val radii = floatArrayOf(large, large, large, large, if (rtl) large else small, if (rtl) large else small, if (rtl) small else large, if (rtl) small else large)
-        val shape = GradientDrawable().apply { cornerRadii = radii; setColor(palette.surface) }
+        val shape = GradientDrawable().apply { cornerRadii = radii; setColor(palette.surface); setStroke(dp(1f), palette.bubbleEdge) }
         background = RippleDrawable(ColorStateList.valueOf((palette.onSurface and 0x00FFFFFF) or 0x1F000000), shape, null)
         outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
         isClickable = true
@@ -169,6 +173,8 @@ class BusymateOpenerLauncher @JvmOverloads constructor(
         setPadding(dp(16f), 0, dp(16f), 0)
         val shape = GradientDrawable().apply { cornerRadius = dp(100f).toFloat(); setColor(palette.surface); setStroke(dp(1f), palette.accent) }
         background = RippleDrawable(ColorStateList.valueOf((palette.accent and 0x00FFFFFF) or 0x1F000000), shape, null)
+        elevation = dp(BusymateColors.BUBBLE_ELEVATION_DP).toFloat()
+        outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
         isClickable = true
         isFocusable = true
         contentDescription = resources.getString(R.string.busymate_opener_reply, reply)
