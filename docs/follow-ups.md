@@ -137,3 +137,13 @@ Proactive openers (a message for the current screen, before any follow-up exists
 4. Tap either: the chat opens at that message and the badge clears.
 
 The example app's main screen has both components (Compose and View), a "Show a sample message" switch to see them without a real follow-up, and in the chat screen a "Send a test follow-up signal from the page" button that posts through the real channel.
+
+## Push state (push-state 1.0.0)
+
+While a hand-off waits for a teammate the chat offers to email the answer. If your app can push it instead, tell the SDK once you hold a push token for this visitor:
+
+```kotlin
+Busymate.setPushRegistered(true)   // false on sign-out or when the token is removed
+```
+
+The chat asks `support.chat.v1.push_request` on every load; the SDK answers `support.chat.v1.push {v:1, granted, registered, on}` (booleans only, never the token). `granted` is the OS notification switch, including the Android 13 grant; reading it never prompts. The SDK re-sends on return to the foreground when the answer changed and whenever `setPushRegistered` changes. With `on: true` the chat hides the email field.
