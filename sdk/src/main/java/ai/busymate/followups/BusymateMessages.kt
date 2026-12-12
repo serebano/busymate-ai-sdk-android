@@ -9,6 +9,8 @@ internal sealed class BusymateMessage {
         // The token never reaches a log line, a crash report or a debugger's toString.
         override fun toString() = "Identity(redacted)"
     }
+    /** The chat asks "is push on?" (see [BusymatePushState]). */
+    object PushRequest : BusymateMessage()
     /** A kit v2 (`busymate.bridge/2`) request that reached this listener: answered `unsupported`. */
     data class V2Request(val id: Any) : BusymateMessage()
 }
@@ -39,6 +41,7 @@ internal object BusymateMessages {
         }
         return when (json.opt("type")) {
             TYPE_UNREAD -> unread(json)?.let { BusymateMessage.Unread(it) }
+            BusymatePushWire.TYPE_REQUEST -> BusymateMessage.PushRequest
             TYPE_IDENTITY -> (json.opt("v") as? String)?.takeIf { TOKEN.matches(it) }?.let { BusymateMessage.Identity(it) }
             else -> null
         }

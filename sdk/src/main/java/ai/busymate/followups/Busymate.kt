@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.view.View
 import android.webkit.WebView
 import androidx.annotation.MainThread
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -95,6 +96,7 @@ object Busymate {
     private class Attached(val ownsBridgeName: Boolean) : View.OnAttachStateChangeListener {
         var reply: JavaScriptReplyProxy? = null
         var openSent = 0
+        var pushSent: BusymatePushState? = null
         override fun onViewAttachedToWindow(view: View) {
             // A preloaded chat that is shown only now: deliver the open it was waiting for.
             if (view is WebView && reply != null) sendOpen(view, this)
@@ -179,7 +181,7 @@ object Busymate {
                 lifecycleObserved = true
                 // Fires at once when the app is already in the foreground, then on every return to it.
                 ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
-                    override fun onStart(owner: LifecycleOwner) = refreshUnread()
+                    override fun onStart(owner: LifecycleOwner) { refreshUnread(); sendPushToAll(onlyIfChanged = true) }
                 })
             }
             refreshUnread()
@@ -431,6 +433,11 @@ object Busymate {
                 return
             }
             is BusymateMessage.Unread -> apply(current, message.value)
+            is BusymateMessage.PushRequest -> {
+                entry.reply = reply
+                sendPush(view, entry, onlyIfChanged = false)
+                return
+            }
             is BusymateMessage.Identity -> {
                 val token = message.token
                 current.openers?.engine?.reset()
@@ -440,6 +447,45 @@ object Busymate {
         }
         entry.reply = reply
         sendOpen(view, entry)
+    }
+
+    @Volatile private var pushRegistered = false
+
+    /**
+     * Tell the SDK your app holds a push token for THIS visitor (and has given it to your backend / Busymate).
+     * Call with `false` on sign-out or when the token is removed. While a teammate has not answered yet the chat
+     * then uses push instead of asking for an email, provided the OS notification switch is on too. The token
+     * itself never reaches the chat. Any thread.
+     */
+    @JvmStatic
+    fun setPushRegistered(registered: Boolean) {
+        if (pushRegistered == registered) return
+        pushRegistered = registered
+        onMain { sendPushToAll(onlyIfChanged = true) }
+    }
+
+    /** The answer to "is push on?": the OS switch (reading it never prompts) and the app's own token flag. */
+    private fun pushState(current: Session): BusymatePushState = BusymatePushState(
+        granted = try { NotificationManagerCompat.from(current.context).areNotificationsEnabled() } catch (_: Exception) { false },
+        registered = pushRegistered,
+    )
+
+    private fun sendPushToAll(onlyIfChanged: Boolean) {
+        for ((view, entry) in attached.entries.toList()) if (entry.reply != null) sendPush(view, entry, onlyIfChanged)
+    }
+
+    /** A chat's own question is always answered; a foreground return or a flag change sends only a changed answer. */
+    private fun sendPush(view: WebView, entry: Attached, onlyIfChanged: Boolean) {
+        val current = session ?: return
+        val state = pushState(current)
+        if (onlyIfChanged && entry.pushSent == state) return
+        entry.pushSent = state
+        val text = BusymatePushWire.message(state)
+        try { entry.reply?.postMessage(text) } catch (_: Exception) { /* that frame is gone */ }
+        // The same signal the iOS SDK sends, for a frame that listens on its own window.
+        if (BusymateMessages.originOfUrl(view.url) in current.origins) {
+            view.evaluateJavascript("window.postMessage($text,location.origin)", null)
+        }
     }
 
     /** Once per [openChat] and WebView, while the request is fresh and the chat is on screen. */

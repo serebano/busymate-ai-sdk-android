@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- **Push tells the chat to skip the email (push-state 1.0.0).** While a hand-off waits for a teammate, the chat's "The team will answer shortly" card offers to email the answer. When this app can push it instead, the chat hides the email field. Over the existing follow-ups channel (`BusymateEvents`) the chat asks `support.chat.v1.push_request`; the SDK answers `support.chat.v1.push {v:1, granted, registered, on}`, booleans only, never a token. `granted` is the OS notification switch (`NotificationManagerCompat.areNotificationsEnabled`, which includes the Android 13 grant; reading it never prompts), `registered` is the new `Busymate.setPushRegistered(true)` that your app calls once it holds a push token for this visitor. Sent when the chat asks, on return to the foreground if the answer changed, and when `setPushRegistered` changes. No timer, no polling, no request, no new permission. New `BusymatePush.kt`; `Busymate.kt`, `BusymateMessages.kt` and `BusymateLaunch.kt` (version constant) change. Identity v1/v2 and microphone bytes unchanged. Version 1.2.2 stays immutable. Contract: busymate-ai-project `.coordination/plans/g5b-web-reply-wait/SDK-PUSH-SIGNAL.md`.
+
 ## 1.2.2
 
 - **Every corner of a bubble is round** (serebano/busymate-ai-src#7676). The follow-up bubble and the opener bubbles (Compose and Views) drew the corner next to the chat button as a 6 dp "tail". On an opener as wide as the column (320 dp), flush with the quick replies' edge, that square-looking corner read as a bubble cut off by its container (seen on a 360 dp phone). All four corners are now 20 dp, like the website widget's bubbles. Width, alignment with the quick replies, elevation and edge are unchanged. No API or wire change. A custom `shape` passed to the Compose `BusymateTeaserBubble` is kept.
