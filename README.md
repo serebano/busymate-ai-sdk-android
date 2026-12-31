@@ -1,5 +1,13 @@
 # Busymate AI SDK for Android — 1.3.0
 
+## What it is for
+
+This repository is for developers of **Android apps**. With it, your app shows your Busymate AI assistant's chat inside its own window. People ask in your app; the assistant answers from what you gave it about your business, and your team can take over the conversation. If your users sign in to your app, the chat can know who they are.
+
+You need a Busymate AI workspace. [Try it with your website address](https://busymate.ai/try?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-android), without signing up.
+
+## What is in it
+
 Official independent Android library source distribution for Busymate AI hosted chat. Use `BusymateBridge` (identity wire v2, immutable build 2.0.0) plus `BusymateMicrophone` (adapter 1.0.2), and `Busymate` for follow-ups (the unread badge and message bubble on your app's own screens) and optional openers (`Busymate.setScreen`). Existing v1 applications may retain `BusymateAIWebViewBridge`; install exactly one identity bridge per chat.
 
 ## Install a pinned source module
@@ -89,3 +97,18 @@ Distribution 1.3.0 differs from identity wire 2/build 2.0.0, microphone wire 1/a
 Every release attaches each `adapterAssets` file from [release-manifest.json](release-manifest.json) under its basename, plus a `SHA256SUMS` covering every attached asset. `scripts/verify-release.py` checks the pinned adapter hashes.
 
 Openers integration details: [screen targeting, Testing previews, caps, sound and private-answer handling](docs/openers.md). Use `setScreen("Plans")` for Console target `screen:Plans`; clear the screen when leaving it.
+
+## Part of Busymate AI
+
+[Busymate AI](https://busymate.ai?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-android) gives a business its own AI assistant. It answers customers on the website, in messaging apps, by email and inside the business's own apps, and hands over to a person when one is needed. The product itself is closed source; these are its public repositories:
+
+- **Start here:** [busymate-ai](https://github.com/serebano/busymate-ai), with what the product is, issues and discussions
+- **SDKs:** [Web](https://github.com/serebano/busymate-ai-sdk-web) · [iOS](https://github.com/serebano/busymate-ai-sdk-ios) · **Android** (this one) · [macOS](https://github.com/serebano/busymate-ai-sdk-macos) · [Windows](https://github.com/serebano/busymate-ai-sdk-windows) · [Linux](https://github.com/serebano/busymate-ai-sdk-linux) · [Electron](https://github.com/serebano/busymate-ai-sdk-electron) · [Tauri](https://github.com/serebano/busymate-ai-sdk-tauri) · [Verify](https://github.com/serebano/busymate-ai-sdk-verify)
+- **Plugins for AI apps:** [Claude](https://github.com/serebano/busymate-ai-plugin-anthropic) · [ChatGPT and Codex](https://github.com/serebano/busymate-ai-plugin-openai)
+- **Integrations and apps:** [Shopify app](https://github.com/serebano/busymate-ai-connector-shopify) · [Desktop app downloads](https://github.com/serebano/busymate-ai-desktop)
+
+[Documentation](https://busymate.ai/docs?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-android) · [SDK overview](https://busymate.ai/docs/guides/sdks?utm_source=github&utm_medium=readme&utm_campaign=busymate-ai-sdk-android) · [Report a problem](https://github.com/serebano/busymate-ai/issues/new/choose)
+
+## License
+
+[MIT](LICENSE)
