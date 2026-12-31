@@ -9,11 +9,11 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     api("androidx.activity:activity:1.9.3")
     api("androidx.webkit:webkit:1.12.1")
-    implementation("androidx.core:core:1.15.0")
+    implementation("androidx.core:core:1.20.0")
     implementation("androidx.lifecycle:lifecycle-process:2.8.7")
     // Busymate.unread is a StateFlow.
-    api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
+    api("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     testImplementation("junit:junit:4.13.2")
     // android.jar stubs org.json in JVM unit tests; the bridge schema tests need the real parser.
-    testImplementation("org.json:json:20250517")
+    testImplementation("org.json:json:20261213")
 }
